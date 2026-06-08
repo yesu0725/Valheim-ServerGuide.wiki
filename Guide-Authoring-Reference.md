@@ -86,6 +86,10 @@ All other fields are optional.
 
   message: "Guide text here."       # top-level message (use this instead of display.text)
 
+  summary: >                        # short recap shown in Codex when the entry is complete;
+    You completed this quest.       # takes priority over the final step's message
+    Here is what you learned.
+
   requires: []                      # list of entry ids that must have fired first
   stop_when: []                     # list of entry ids — stop firing once any of these has fired
 
@@ -137,12 +141,45 @@ Each step fires only after the previous step has fired.
       display:
         mode: rune
         topic: "You Found Coins"
+      description: "Pick up Coins from any source — loot, trading, or bounties."
       message: "You picked up some coins. This is step 3."
       rewards:
         - type: buff
           effect: SE_Rested
           duration_override: 300
 ```
+
+#### `description` — Codex hint for the current step
+
+Each step may include a `description` field. This text is shown in the **Codex body panel**
+while the step is the player's **current incomplete step** — it tells the player what to do
+next. It also appears as a tooltip when the player hovers the step row in the HUD tracker.
+
+When the chain is complete the Codex shows the entry-level `summary` if one is set,
+otherwise it falls back to the final step's `message`. The three fields serve distinct purposes:
+
+| Field | Level | When shown | Purpose |
+|---|---|---|---|
+| `description` | step | While this step is incomplete (Codex body + tracker tooltip) | What to do to advance |
+| `message` | step | When the trigger fires (in-game popup); also Codex recap if no `summary` | What the player learns / reward context |
+| `summary` | entry | In the Codex body whenever the entire entry is complete | Short recap of the whole quest |
+
+```yaml
+steps:
+  - trigger:
+      type: build
+      piece: guard_stone
+    display:
+      mode: rune
+      topic: "Protective Ward"
+    description: >
+      Build a Protective Ward at your base.
+      Open the hammer menu, find the ward under Misc, and place it inside your perimeter.
+      Required: 5 Fine Wood, 5 Greydwarf Eye, 1 Surtling Core.
+    message: "Your ward is active. Structures repair passively, raids are blocked, and rain damage is prevented."
+```
+
+If `description` is absent the Codex falls back to `message` for the body text.
 
 ### Progress Counter Step
 

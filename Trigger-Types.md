@@ -247,6 +247,8 @@ trigger:
 
 The `id` field is required — it acts as the dispatch subject that links the timer to this entry. Without it the timer runs but the entry never fires. The interval is always in **seconds** (plain number); shorthand like `"30m"` or `"1h"` is not supported. Useful for periodic tips, reminders, or time-based events. The interval resets each time the entry fires. Combine with `stop_when` to stop after a condition is met.
 
+> **Limitation:** `timed` only works on **individual (non-chain) entries**. Placing it inside a chain step (`steps:` list) silently does nothing — no coroutine is started for step-level triggers. To deliver a sequence of timed tips one after another, convert each step to its own standalone entry and use `requires: [previous_id]` to gate each one on the previous entry completing.
+
 ---
 
 ## `entry_finished`
