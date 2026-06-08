@@ -66,7 +66,7 @@ trigger:
 
 ## `biome`
 
-Fires when the player enters a specific biome. Checked every 0.5 seconds.
+Fires when the player enters a specific biome. Checked every 2 seconds.
 
 ```yaml
 trigger:
@@ -80,26 +80,16 @@ trigger:
 
 ## `distance`
 
-Fires when the player steps within `radius` metres of a named map location. Checked every 0.5 seconds.
+Fires when the player steps within `radius` metres of a named world location. Checked every 5 seconds. Fires at most once per location per character.
 
 ```yaml
 trigger:
   type: distance
-  location: Vendor_BlackForest    # ZoneSystem location name
-  radius: 50                      # metres
+  location: Vendor_BlackForest    # ZoneSystem location prefab name
+  radius: 50                      # metres (default 50 when omitted)
 ```
 
 **Common location names:** `Vendor_BlackForest` (Haldor), `TrollCave02`, `Crypt2` (Burial Chambers), `VikingVillage`
-
-You can also use coordinates instead of a named location by specifying `x` and `z`:
-
-```yaml
-trigger:
-  type: distance
-  x: 512
-  z: -200
-  radius: 30
-```
 
 ---
 
