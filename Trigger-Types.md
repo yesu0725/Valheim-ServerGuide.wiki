@@ -240,10 +240,12 @@ Fires on a repeating interval while the player is in the world.
 ```yaml
 trigger:
   type: timed
-  interval: "30m"       # e.g. "30s", "5m", "1h"
+  id: my_tip_id        # required — stable identifier used to dispatch this entry
+  interval: "1800"     # seconds as a plain number: 1800 = 30 min, 300 = 5 min, 3600 = 1 h
+                       # or the keywords: "hourly" (3600 s), "daily" (86400 s)
 ```
 
-Useful for periodic tips, reminders, or time-based events. The interval resets each time the entry fires. Combine with `stop_when` to stop after a condition is met.
+The `id` field is required — it acts as the dispatch subject that links the timer to this entry. Without it the timer runs but the entry never fires. The interval is always in **seconds** (plain number); shorthand like `"30m"` or `"1h"` is not supported. Useful for periodic tips, reminders, or time-based events. The interval resets each time the entry fires. Combine with `stop_when` to stop after a condition is met.
 
 ---
 
