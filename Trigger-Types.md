@@ -97,7 +97,7 @@ trigger:
 
 ## `distance`
 
-Fires when the player steps within `radius` metres of a named world location. Checked every 5 seconds. Fires at most once per location per character.
+Fires when the player steps within `radius` metres of a named **vanilla** world location. Checked every 5 seconds. Fires at most once per location per character.
 
 ```yaml
 trigger:
@@ -107,6 +107,32 @@ trigger:
 ```
 
 **Common location names:** `Vendor_BlackForest` (Haldor), `TrollCave02`, `Crypt2` (Burial Chambers), `VikingVillage`
+
+> **Note:** For mod-added locations (e.g. More World Locations AIO), use `location_entered` instead — it detects spawned Location components directly and does not depend on ZoneSystem sync state.
+
+---
+
+## `location_entered`
+
+Fires the first time the player comes within 40 metres of a spawned location instance — vanilla or mod-added. Checked every 5 seconds. Fires at most once per location per character.
+
+```yaml
+trigger:
+  type: location_entered
+  location: "MWL_*"    # trailing * wildcard supported
+```
+
+Use a trailing `*` wildcard to match all locations from a mod pack with a shared prefix:
+
+```yaml
+trigger:
+  type: location_entered
+  location: "MWL_*"    # fires for any More World Locations AIO point of interest
+```
+
+**How to find the right prefix:** Enable `LogLevel = Debug` in `BepInEx/config/BepInEx.cfg`. When the player approaches a location, a `[location_entered] Scene scan in range: 'PrefabName'` line will appear in the BepInEx log, showing the exact name to use.
+
+**Detection:** Scans `Location.s_allLocations` (all currently spawned Location components in the scene) as the primary source. This is reliable even for zones generated after login, where ZoneSystem's `m_placed` flag may not yet have been updated on the client. A secondary ZoneSystem pass catches any placed locations that lack a `Location` component.
 
 ---
 
@@ -122,6 +148,10 @@ trigger:
 ```
 
 **Valid skill names:** `Swords`, `Knives`, `Clubs`, `Polearms`, `Spears`, `Blocking`, `Axes`, `Bows`, `Crossbows`, `Unarmed`, `Pickaxes`, `WoodCutting`, `Jump`, `Sneak`, `Run`, `Swim`, `ElementalMagic`, `BloodMagic`
+
+**On-login catch-up:** On player login, the mod scans every configured `skill_level` threshold. Any threshold the player already meets that has not yet fired is raised in ascending level order. This means:
+- A player who logs in with Swords at 75 will receive all `skill_level` entries for Swords ≤ 75 that have not already fired.
+- For **chains**, all qualifying steps cascade automatically: step 1 fires first (advancing the chain), then step 2, and so on — no manual intervention needed.
 
 ---
 
