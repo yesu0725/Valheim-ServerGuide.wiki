@@ -75,6 +75,8 @@ steps:
 
 The progress bar in the HUD tracker shows `Trolls: 2 / 5` as the player kills them. The step fires when the counter reaches `progress_goal`.
 
+> **Inventory seeding for `item_acquired`:** When `progress_trigger.type` is `item_acquired`, the counter is seeded from the player's current inventory the moment the step activates — so any qualifying items already carried count immediately toward the goal. If the player already holds enough to meet `progress_goal`, the step fires right away without waiting for another pickup.
+
 ---
 
 ## Chain Rewards

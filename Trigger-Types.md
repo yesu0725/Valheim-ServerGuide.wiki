@@ -36,6 +36,23 @@ trigger:
 
 This fires on any item gain — picking up from the ground, looting a chest, or receiving from a drop.
 
+### Collection goal (`count > 1`)
+
+Add `count` to require the player to accumulate a total quantity before the entry fires:
+
+```yaml
+trigger:
+  type: item_acquired
+  item: Stone
+  count: 20               # fires once the player's inventory holds ≥ 20 Stone
+```
+
+The HUD tracker shows a progress bar (`Stone: 12 / 20`) while the player collects. Progress is read directly from the player's inventory — **items already in the inventory count immediately** when the entry first becomes eligible (on login or config reload), so the player is never penalised for having gathered materials before the guide entry existed.
+
+The entry fires and the bar completes as soon as the total reaches `count`. Crafted items count toward the goal as well as picked-up items.
+
+**Wildcard support:** `item: Trophy*` matches any item whose prefab name starts with `Trophy`, letting you set collection goals across a whole category.
+
 ---
 
 ## `kill`

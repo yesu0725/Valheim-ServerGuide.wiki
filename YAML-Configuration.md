@@ -88,7 +88,7 @@ trigger:
   skill: Swords         # skill name for skill_level trigger
   level: 50             # threshold level for skill_level trigger
   npc: Haldor           # NPC prefab name for npc_interacted/npc_conversation/npc_item_submit
-  count: 5              # for npc_item_submit: how many items required
+  count: 5              # for npc_item_submit and item_acquired: how many items required (inventory-seeded)
   consume: true         # for npc_item_submit: remove items from inventory
   interval: "30m"       # for timed: e.g. "5m", "1h", "30s"
   entry: other_id       # for entry_finished: the entry that must complete
