@@ -39,11 +39,13 @@ tracker:
   offset_y: 320                 # pixels from the anchored corner (vertical)
   width: 210                    # panel width in pixels
   font_size: 15                 # base row font size
-  auto_hide_delay: 5            # seconds of no progress before auto-fade; 0 = disabled
-  fade_duration: 1              # fade-out duration in seconds
+  auto_hide_delay: 5            # DEPRECATED/IGNORED (v0.6.0+) — panel no longer auto-hides
+  fade_duration: 1              # DEPRECATED/IGNORED (v0.6.0+)
   highlight_duration: 3         # seconds an updated row stays gold
   completion_vfx_enabled: true  # spawn level-up VFX on the player when a chain completes
 ```
+
+> The progress panel is **hidden by default** and only shows quests the player pins from the Codex (F3 → *Show on Tracker*). Once a player drags the panel (while the inventory or ESC menu is open), their saved position overrides `anchor`/`offset_x`/`offset_y`. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for the full behaviour.
 
 ---
 
@@ -88,12 +90,21 @@ trigger:
   skill: Swords         # skill name for skill_level trigger
   level: 50             # threshold level for skill_level trigger
   npc: Haldor           # NPC prefab name for npc_interacted/npc_conversation/npc_item_submit
-  count: 5              # for npc_item_submit and item_acquired: how many items required (inventory-seeded)
+  count: 5              # npc_item_submit OR item_acquired: how many required (>1 = collection goal)
   consume: true         # for npc_item_submit: remove items from inventory
+  goals:                # item_acquired only: require several items at once (see below)
+    - { item: FineWood, count: 30 }
+    - { item: Resin, count: 25 }
   interval: "30m"       # for timed: e.g. "5m", "1h", "30s"
   entry: other_id       # for entry_finished: the entry that must complete
   damage_type: Fire     # for damage_type trigger
 ```
+
+For an `item_acquired` trigger, `count > 1` requires N of a single item, while a
+`goals:` list requires several different items simultaneously (it takes precedence over
+`item`/`count`). The HUD tracker and Codex show a `current/goal` count — no progress bar.
+Once collection begins the entry stays visible even if the items are later removed, and
+completes only when every goal is currently satisfied. See [Trigger Types](Trigger-Types#item_acquired).
 
 ---
 
