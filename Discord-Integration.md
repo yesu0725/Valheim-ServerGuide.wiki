@@ -96,6 +96,32 @@ DiscordGuideFormat = plain       # plain | embed
 
 ---
 
+## Quest-Start Log (v0.8.0)
+
+A **separate** webhook that posts a rich embed every time a player **starts** a new quest — the first step of a chain, or the first fire of any single entry (player- or global-scope). It is independent of `announce.discord` and `discord_on_complete`, and posts to its **own** channel so you can watch quests trigger without mixing debug logs into your player-facing announcements.
+
+Each embed contains:
+
+- **Quest** — the entry's `title` and `id`
+- **Category** and **Trigger** — the entry's `category` and trigger type (or chain step-count)
+- **Player** — the triggering player's name
+- **Location** — biome and rounded X/Y/Z coordinates at trigger time
+- **Timestamp** — UTC time the start was recorded
+
+It fires **once per character per quest**, so cooldown re-fires and later chain steps do not re-log. Running `vsg_reset <id>` (or `all`) clears the latch so you can re-test a quest and have it log its start again.
+
+Enable it by setting a webhook URL on the **server** (use a different channel than `WebhookUrl`):
+
+```ini
+[Discord]
+QuestStartWebhookUrl = https://discord.com/api/webhooks/...
+QuestStartLogEnabled = true
+```
+
+Leave `QuestStartWebhookUrl` empty (or set `QuestStartLogEnabled = false`) to disable it. Like `WebhookUrl`, this URL is read only on the server and is never sent to clients.
+
+---
+
 ## Privacy
 
 The Discord webhook URL is read **only on the server**. It is:

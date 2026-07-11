@@ -1,12 +1,32 @@
 # YAML Configuration
 
-The entire guidance system is controlled by a single file on the server:
+The guidance system is controlled by YAML files on the server, under:
 
 ```
-BepInEx/config/ValheimServerGuide/guidance.yaml
+BepInEx/config/ValheimServerGuide/
 ```
 
-Edit and save — all connected clients receive the updated config within seconds, no restart needed.
+On first run the mod writes a starter `guidance.yaml` here. Edit and save — all connected clients receive the updated config within seconds, no restart needed.
+
+## Multiple Files & Subfolders (v0.8.0+)
+
+You are not limited to a single file. **Every `*.yaml` / `*.yml` file under the config folder — including in nested subfolders, at any depth — is merged into one configuration.** This lets you organise guidance by pack or topic:
+
+```
+BepInEx/config/ValheimServerGuide/
+├── guidance.yaml
+├── Companions/
+│   └── lost-scrolls.yaml
+└── Rankings/
+    └── tournaments.yaml
+```
+
+Editing, adding, or deleting a file in any subfolder triggers the same live reload. A few rules to keep in mind:
+
+- **`id`s must be unique across the whole tree.** A duplicate `id` in any file is dropped with an error in the server log (the first one wins).
+- **Merge order is by file path relative to the config folder** (case-insensitive), so duplicate-id resolution and `tracker:`-section precedence are predictable.
+- Only **one** file should define a `tracker:` section; if several do, the first (by that path order) wins and the rest are ignored with a warning.
+- A single malformed file is logged and skipped without wiping out the others.
 
 ---
 
