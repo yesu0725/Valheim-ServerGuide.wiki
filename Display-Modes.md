@@ -84,7 +84,10 @@ display:
 
 ## `rune`
 
-Shows a full-screen dark overlay with centered text in the Valheim rune-tablet style.
+Shows a full-screen dark overlay with a centered, game-themed card: header, body, and an optional
+bullet list. Rendered by a custom panel (not the vanilla runestone reading) so **every part of it
+is configurable per entry** — fonts, colors, alignment, a bullet list, panel size, and fade
+in/out.
 
 ```yaml
 display:
@@ -93,14 +96,76 @@ display:
   text: "Long before the gods carved the realms, Hugin watched from the World Tree..."
 ```
 
-**Best for:** Lore reveals, milestone text, dramatic in-world reading moments.
+With no `rune:` block, you get the themed defaults: a gold header, parchment body, dark stone
+background, and a 0.35s fade in/out — a strict visual upgrade over the old plain rune reading with
+zero config changes needed.
+
+**Best for:** Lore reveals, milestone text, dramatic in-world reading moments, quick reference
+pages (with a bullet list).
 
 **Notes:**
-- Screen darkens while the text is displayed.
-- The player is placed in ghost mode (untargetable, like the vanilla `ghost` admin cheat) for the duration, so nothing can attack them mid-read.
-- Ghost mode is restored when the viewer closes (click-through, ESC, or auto-hide).
-- `display.topic` is used as the heading/title above the text body.
-- Text tokens are supported.
+- Screen darkens while the panel is displayed; the whole card fades in and out.
+- The player is placed in ghost mode (untargetable, like the vanilla `ghost` admin cheat) for the
+  duration, so nothing can attack them mid-read.
+- Ghost mode is restored once the panel finishes closing (click-through, Use/E, Escape, or an
+  intro cinematic preempting it — the intro case closes instantly with no fade).
+- `display.topic` is used as the header text (unless `rune.header` overrides it).
+- Text tokens are supported everywhere, including inside `rune.items`.
+
+### `display.rune` — full customization
+
+All fields optional; unset falls back to the themed default. Colors are hex (`#RRGGBB` /
+`#RRGGBBAA`, leading `#` optional). Font styles accept any combination of `Normal | Bold | Italic
+| Underline | Uppercase | Strikethrough` (e.g. `"Bold Italic"`). Alignment is `Left | Center |
+Right`.
+
+| Field | Default | Purpose |
+|---|---|---|
+| `header` | `display.topic` | Header text override |
+| `header_color` | gold | Header color |
+| `header_font_size` | `26` | Header size |
+| `header_style` | `Bold` | Header font style |
+| `header_alignment` | `Center` | Header alignment |
+| `body_color` | parchment | Body color |
+| `body_font_size` | `17` | Body size |
+| `body_style` | `Normal` | Body font style |
+| `body_alignment` | `Left` | Body alignment |
+| `items` | — | Bullet-list rows below the body (each templated + styled) |
+| `bullet` | `•` | Row glyph (`""` = none) |
+| `item_color` | warm tan | List row color |
+| `item_font_size` | `16` | List row size |
+| `item_style` | `Normal` | List row font style |
+| `background_color` | dark stone | Panel fill |
+| `accent_color` | bronze | Header/body divider rule color |
+| `width` | `620` | Panel width in pixels (clamped 240–1200) |
+| `fade_in` | `0.35` | Fade-in duration, seconds (`0` = instant) |
+| `fade_out` | `0.35` | Fade-out duration, seconds (`0` = instant) |
+
+**Fully customized example, with a bullet list:**
+
+```yaml
+display:
+  mode: rune
+  topic: "The Elder's Charge"
+  text: "Heed these trials, {playerName}, and Valhalla awaits."
+  rune:
+    header_color: "#E6B34A"
+    header_font_size: 30
+    header_style: "Bold Uppercase"
+    body_color: "#D8D2C2"
+    body_style: "Italic"
+    accent_color: "#8A6A2A"
+    background_color: "#0F0C08F0"
+    width: 680
+    fade_in: 0.5
+    fade_out: 0.5
+    bullet: "◆"
+    item_color: "#C8B87A"
+    items:
+      - "Slay the Elder in the Black Forest."
+      - "Recover the swamp key from Bonemass."
+      - "Return to the sacred stones."
+```
 
 ---
 

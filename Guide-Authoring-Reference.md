@@ -430,7 +430,10 @@ conversation:
 
 ## 5. Template Variables
 
-These expand at display time in any `message:` or `display.text:` field.
+These expand at display time in any `message:` or `display.text:` field — and, as of 0.9.0, in
+`chat_message`/`discord` **reward** `message:` fields fired from an entry or chain step (CRIT-23
+in the repo docs; conversation-choice and chain-completion rewards only expand `{player_name}`,
+since neither has a triggering event to template from).
 
 | Variable | Expands to |
 |---|---|
@@ -442,6 +445,22 @@ These expand at display time in any `message:` or `display.text:` field.
 | `{creatureName}` | Display name of the killed creature |
 | `{step}` | Current chain step number (1-based) |
 | `{total}` | Total steps in the chain |
+| `{caste}` | Dvergr caste name, or `"party"` for tournament party entries (`dvergr_*` triggers) |
+| `{rank}` | Ladder rank (`dvergr_rank_changed`/`_first`, `dvergr_party_rank_changed`/`_first`) |
+| `{rating}` | Elo rating (same rank/ladder triggers as `{rank}`) |
+| `{companionName}` | The companion's name (`dvergr_duel_won`, rank triggers) |
+| `{ownerName}` | The companion/party owner's name (`dvergr_duel_won`, rank triggers, `dvergr_party_duel_won`) |
+| `{partyName}` | Party name, falls back to owner's name if unnamed (`dvergr_party_duel_won`, party rank triggers) |
+| `{winSize}` | Number of companions in the winning party (`dvergr_party_duel_won`) |
+| `{opponentOwner}` | The losing party's owner name (`dvergr_party_duel_won`) |
+| `{mvpCaste}` | The standout caste of the winning party (`dvergr_party_duel_won`) |
+| `{opponent}` | Opponent's name (`dvergr_duel_won`, `dvergr_tournament_match`) |
+| `{round}` | Tournament round number (`dvergr_tournament_match`) |
+| `{mode}` | Tournament mode, 1v1 or party (`dvergr_tournament_won`) |
+| `{bracketSize}` | Number of entrants in the tournament bracket (`dvergr_tournament_won`) |
+
+Any token whose trigger type doesn't apply to the current event resolves to an empty string
+rather than erroring — safe to leave in a shared template.
 
 > **Raven limitation:** `display.text` for raven entries is baked in at config load.
 > Template variables DO NOT expand in raven `display.text`. Use `message:` (top-level)

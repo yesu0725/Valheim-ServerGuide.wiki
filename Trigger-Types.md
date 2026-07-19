@@ -523,3 +523,95 @@ trigger:
 ```
 
 Both filters are optional and combined with AND: with neither, the entry fires on every Dvergr level-up; with `caste` only, on every level-up of that caste; with `level` only, whenever any Dvergr reaches exactly that level.
+
+### `dvergr_rank_changed`
+
+Fires when a companion crosses into (or moves within) the top ranks of the server's 1v1 Duel Ladder. `caste:` filters on the companion's own caste (optional).
+
+```yaml
+trigger:
+  type: dvergr_rank_changed
+  caste: Rogue     # optional
+```
+
+Template tokens available: `{rank}`, `{rating}`, `{companionName}`, `{ownerName}`.
+
+### `dvergr_rank_first`
+
+Fires **only** when a companion reaches rank **#1** on the Duel Ladder — a genuine climb to the top, not just re-entering the top 3. Handy for a one-time "new champion" announcement without a rank filter.
+
+```yaml
+trigger:
+  type: dvergr_rank_first
+  caste: FireMage  # optional
+```
+
+Template tokens: `{rank}` (always `"1"`), `{rating}`, `{companionName}`, `{ownerName}`.
+
+### `dvergr_party_duel_won`
+
+Fires when a player's party of companions wins a team-vs-team duel. **No `caste:` filter** — party duels aren't caste-scoped.
+
+```yaml
+trigger:
+  type: dvergr_party_duel_won
+```
+
+Template tokens: `{partyName}` (falls back to the owner's name if unnamed), `{winSize}`, `{opponentOwner}`, `{mvpCaste}`, `{ownerName}`.
+
+### `dvergr_party_rank_changed`
+
+Fires when a party crosses into (or moves within) the top ranks of the Party Ladder. No `caste:` filter.
+
+```yaml
+trigger:
+  type: dvergr_party_rank_changed
+```
+
+Template tokens: `{rank}`, `{rating}`, `{partyName}`, `{ownerName}`.
+
+### `dvergr_party_rank_first`
+
+Fires only when a party reaches rank **#1** on the Party Ladder. No `caste:` filter.
+
+```yaml
+trigger:
+  type: dvergr_party_rank_first
+```
+
+Template tokens: `{rank}` (always `"1"`), `{rating}`, `{partyName}`, `{ownerName}`.
+
+### `dvergr_tournament_joined`
+
+Fires when a player registers for a bracket tournament. `caste:` matches the caste entered for a 1v1 tournament, or the literal `"party"` for a party tournament (optional).
+
+```yaml
+trigger:
+  type: dvergr_tournament_joined
+```
+
+### `dvergr_tournament_match`
+
+Fires when a round's pairing is set, announced to both players.
+
+```yaml
+trigger:
+  type: dvergr_tournament_match
+```
+
+Template tokens: `{round}`, `{opponent}`.
+
+### `dvergr_tournament_won`
+
+Fires for the tournament winner only.
+
+```yaml
+trigger:
+  type: dvergr_tournament_won
+```
+
+Template tokens: `{mode}`, `{bracketSize}`.
+
+---
+
+See **Guide-Authoring-Reference** for the complete `{token}` list, including which trigger types make each one available.

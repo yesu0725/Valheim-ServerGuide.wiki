@@ -200,7 +200,11 @@ rewards:
 
 ### `chat_message`
 
-Posts a chat message (attributed to the entry's NPC). Supports `{player_name}`.
+Posts a chat message (attributed to the entry's NPC). Since 0.9.0, supports the **full** template
+token set (see [Guide-Authoring-Reference](Guide-Authoring-Reference) §5) when granted from an
+entry firing or a chain step — not just `{player_name}`. Rewards granted on chain completion or
+from an NPC conversation choice still only expand `{player_name}` (neither has a triggering event
+to template from).
 
 ```yaml
 rewards:
@@ -232,7 +236,9 @@ rewards:
 
 ### `discord`
 
-Posts a per-reward Discord webhook message, separate from any entry-level `announce.discord`. Supports `{player_name}`. The webhook URL stays server-side. See [Discord Integration](Discord-Integration).
+Posts a per-reward Discord webhook message, separate from any entry-level `announce.discord`.
+Since 0.9.0, supports the full template token set under the same rules as `chat_message` above.
+The webhook URL stays server-side. See [Discord Integration](Discord-Integration).
 
 ```yaml
 rewards:
