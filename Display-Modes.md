@@ -103,6 +103,12 @@ zero config changes needed.
 **Best for:** Lore reveals, milestone text, dramatic in-world reading moments, quick reference
 pages (with a bullet list).
 
+> **Scope note:** the custom panel only renders entries authored with `mode: rune` in
+> ServerGuide's own YAML, fired through ServerGuide's dispatcher. Other mods can still call the
+> vanilla `TextViewer.Style.Rune` reading directly for their own unrelated UI (e.g. Lost Scrolls
+> II's Ranking Board / Tournament Board, opened by their own hotkeys) — that's ordinary Valheim
+> UI, not a ServerGuide guidance entry, so it does not pick up the theming/fade described here.
+
 **Notes:**
 - Screen darkens while the panel is displayed; the whole card fades in and out.
 - The player is placed in ghost mode (untargetable, like the vanilla `ghost` admin cheat) for the
