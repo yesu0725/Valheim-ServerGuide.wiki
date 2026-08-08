@@ -202,9 +202,10 @@ rewards:
 
 Posts a chat message (attributed to the entry's NPC). Since 0.9.0, supports the **full** template
 token set (see [Guide-Authoring-Reference](Guide-Authoring-Reference) §5) when granted from an
-entry firing or a chain step — not just `{player_name}`. Rewards granted on chain completion or
-from an NPC conversation choice still only expand `{player_name}` (neither has a triggering event
-to template from).
+entry firing or a chain step — not just the player name. Rewards granted on chain completion or
+from an NPC conversation choice still only expand the player name (neither has a triggering event
+to template from) — as of 0.9.1 those accept **either** spelling, `{playerName}` or
+`{player_name}`; before that only the underscored form worked on this path.
 
 ```yaml
 rewards:

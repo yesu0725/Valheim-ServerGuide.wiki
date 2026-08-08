@@ -432,8 +432,8 @@ conversation:
 
 These expand at display time in any `message:` or `display.text:` field — and, as of 0.9.0, in
 `chat_message`/`discord` **reward** `message:` fields fired from an entry or chain step (CRIT-23
-in the repo docs; conversation-choice and chain-completion rewards only expand `{player_name}`,
-since neither has a triggering event to template from).
+in the repo docs; conversation-choice and chain-completion rewards only expand the player-name
+token, since neither has a triggering event to template from).
 
 | Variable | Expands to |
 |---|---|
@@ -462,9 +462,31 @@ since neither has a triggering event to template from).
 Any token whose trigger type doesn't apply to the current event resolves to an empty string
 rather than erroring — safe to leave in a shared template.
 
-> **Raven limitation:** `display.text` for raven entries is baked in at config load.
-> Template variables DO NOT expand in raven `display.text`. Use `message:` (top-level)
-> instead — it is overwritten with the rendered text at show time.
+`{playerName}` and `{player_name}` are two spellings of the same token. Pick whichever you
+prefer and mix them freely — nothing behaves differently.
+
+### Where the tokens expand (0.9.1)
+
+A guide's text is shown in more than one place: the popup when it fires, the Guide Codex, the
+HUD tracker, an NPC's conversation panel and hover tooltip. Before 0.9.1 only the popup ran the
+text through templating, so a Codex entry could show a literal `{playerName}` on screen.
+
+Now the player-name token (and `{biome}`) expand on **every** surface:
+
+| Surface | Fields templated |
+|---|---|
+| Fired popup (`raven`/`message`/`chat`/`rune`/`intro`/`conversation`/`bubble`) | `message`, `display.text`, `display.topic` — full token set, resolved against the triggering event |
+| Guide Codex | quest title, `summary`, body text, step `message`/`description`, upcoming-step labels |
+| HUD tracker | pinned quest titles, step `description` in the hover tooltip |
+| NPC conversation panel | header, every choice-button label, multi-quest picker rows |
+| NPC hover text | `hover_text.default`, `hover_text.after_fire` |
+| Rewards | `chat_message` and `discord` reward `message:` |
+
+The event-specific tokens (`{creatureName}`, `{itemName}`, `{rank}`, …) are deliberately left
+**as you wrote them** in the Codex/tracker/hover surfaces rather than being blanked out — those
+panels are read outside the moment of triggering, so there is no event to resolve them from.
+They expand normally in the message shown when the entry actually fires. If a quest's Codex
+entry needs to name a creature, write the name into the text rather than relying on the token.
 
 ---
 

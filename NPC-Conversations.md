@@ -210,6 +210,11 @@ By default an eligible conversation NPC shows `[Hold E] Quest` on hover. Overrid
     after_fire: "[Completed] Test Brew" # shown once it has fired
 ```
 
+**Since 0.9.1**, `{playerName}` / `{player_name}` expand in both hover-text states, in the
+conversation panel's header (`display.topic` / `title`), in every choice-button label, and in
+the multi-quest picker rows — so a greeting like `default: "[Quest] A word, {playerName}?"`
+renders the character's name instead of the raw token. Node body text already did this.
+
 ---
 
 ## Input Lock

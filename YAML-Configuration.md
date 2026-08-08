@@ -168,12 +168,20 @@ The following tokens are replaced with live values in `display.text`, `message`,
 
 | Token | Replaced with |
 |---|---|
-| `{playerName}` | The triggering player's display name |
+| `{playerName}` / `{player_name}` | The triggering player's display name — the two spellings are aliases |
 | `{itemName}` | The item's display name (craft/pickup triggers) |
 | `{creatureName}` | The creature's display name (kill triggers) |
 | `{biome}` | The biome name (biome trigger) |
 
-> **Note:** Tokens are expanded in `message`, `chat`, `rune`, and `intro` modes. In `raven` mode, `display.text` is baked in at config load and does **not** expand tokens. Use `message` or `chat` mode if you need personalised raven-style tips.
+Tokens expand at fire time in **every** display mode, `raven` included — the raven's text is
+re-rendered each time the entry fires, not baked in at config load.
+
+> **Since 0.9.1:** the player-name token also expands in the places that *re-read* your text
+> later — the Guide Codex, the HUD tracker, NPC conversation headers and choice buttons, and
+> `hover_text`. Previously those printed a literal `{playerName}`. Event-specific tokens
+> (`{itemName}`, `{creatureName}`, …) still only resolve in the message shown when the entry
+> fires, and are left as written elsewhere. See
+> [Guide Authoring Reference §5](Guide-Authoring-Reference) for the full surface list.
 
 ---
 

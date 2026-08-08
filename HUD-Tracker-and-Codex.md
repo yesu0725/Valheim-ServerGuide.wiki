@@ -172,3 +172,16 @@ Use `summary` on the **entry** (not a step) for a short recap shown after the qu
 While the player is on this step the Codex body shows the `description` (build instructions).
 Once the chain is complete, the Codex body shows the entry-level `summary` if one is set,
 otherwise it falls back to the final step's `message`.
+
+### Text tokens in the Codex and tracker
+
+**Since 0.9.1**, `{playerName}` (or `{player_name}` — same thing) and `{biome}` expand in the
+Codex and on the tracker: quest titles, `summary`, body text, step `message`/`description`,
+the greyed-out upcoming-step labels, and the tracker's hover tooltip. Earlier versions printed
+the token literally here, even though the same text rendered correctly in the popup that fired.
+
+Tokens tied to a specific event — `{creatureName}`, `{itemName}`, `{rank}`, and friends — are
+left exactly as written on these panels. The Codex is read at any time, with no triggering
+event to resolve them against, and leaving the placeholder visible is better than silently
+dropping the word. They still expand normally in the message shown when the entry fires, so
+prefer a literal name in `description`/`summary` text meant for the Codex.
