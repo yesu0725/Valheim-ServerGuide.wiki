@@ -176,6 +176,10 @@ The following tokens are replaced with live values in `display.text`, `message`,
 Tokens expand at fire time in **every** display mode, `raven` included — the raven's text is
 re-rendered each time the entry fires, not baked in at config load.
 
+> **Since 0.10.0:** a `highlight:` block colours chosen words or phrases inside any text — at
+> the root of a file (server-wide), on an entry, or on a chain step. See
+> [Guide Authoring Reference §5b](Guide-Authoring-Reference).
+
 > **Since 0.9.1:** the player-name token also expands in the places that *re-read* your text
 > later — the Guide Codex, the HUD tracker, NPC conversation headers and choice buttons, and
 > `hover_text`. Previously those printed a literal `{playerName}`. Event-specific tokens

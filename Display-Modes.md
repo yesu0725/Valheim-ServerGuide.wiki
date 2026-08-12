@@ -317,3 +317,24 @@ These settings in `com.valheimserverguide.cfg` affect display behaviour:
 | `IntroDisplaySeconds` | `15` | Seconds the intro text stays on screen (frozen + invulnerable) before auto-fading out; skippable with Use/Escape (1–300) |
 | `IntroFadeOutDuration` | `1.0` | Seconds to fade the intro text out on skip / timeout (0 = instant) |
 | `ChatColor` | `#E0C078` | Hex color for chat-mode guidance messages |
+
+---
+
+## Text length and truncation (0.10.0)
+
+**No display surface cuts your text off.** Panels the mod owns size themselves to their content
+and scroll rather than clip.
+
+| Mode | Behaviour with long text |
+|---|---|
+| `conversation` | The panel grows upward from a fixed point above the bottom edge, sized to the text. Past 82% of screen height the body scrolls instead of growing. Choice buttons wrap onto extra rows and grow to fit wrapped labels. |
+| `rune` | Body and bullet list share a scroll view, capped at 86% of screen height. |
+| `message` + `position: Center` | Word-wraps at 70% of screen width. (Vanilla's centre text is a single non-wrapping line, so before 0.10.0 a full sentence ran off both edges.) |
+| `message` + `position: TopLeft` | Vanilla toast behaviour, unchanged. |
+| `chat` | Wraps in the chat panel as normal. |
+| `bubble` | Wraps above the NPC's head; grows extra lines. |
+| `raven`, `intro` | **Fixed-size vanilla art — these do not grow.** Text is never dropped, but a long passage will spill past the parchment. If an entry needs more than a few sentences, use `rune` or `conversation`. |
+
+Before 0.10.0 the conversation panel had a fixed four-line body with ellipsis overflow, so
+anything past roughly 360 characters was silently discarded. If you shortened dialogue to fit,
+you can put it back.

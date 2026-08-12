@@ -217,6 +217,23 @@ renders the character's name instead of the raw token. Node body text already di
 
 ---
 
+## Panel Layout (0.10.0)
+
+The panel sizes itself to your dialogue. It is anchored above the bottom edge of the screen and
+grows **upward**, so it never slides off the bottom no matter how long the text runs. There is no
+character limit — the body matches the text exactly until the panel would exceed 82% of the
+screen height, at which point the body scrolls instead and the rest is a mouse-wheel away.
+
+Choice buttons wrap onto as many rows as they need: up to three across, dropping to two across
+once there are more than three choices, so labels stay readable instead of being squeezed into
+slivers. A button whose label wraps onto a second line grows to fit it.
+
+> Before 0.10.0 the panel was a fixed 750×185 box with a four-line body set to ellipsis, so
+> dialogue past roughly 360 characters was silently cut. Long conversation nodes written against
+> that limit will now display in full.
+
+---
+
 ## Input Lock
 
 While the conversation panel is open, the following are disabled:

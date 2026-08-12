@@ -465,6 +465,11 @@ rather than erroring — safe to leave in a shared template.
 `{playerName}` and `{player_name}` are two spellings of the same token. Pick whichever you
 prefer and mix them freely — nothing behaves differently.
 
+### Highlighting words inside the text (0.10.0)
+
+Tokens fill text in; `highlight:` makes chosen words stand out once it is there. See
+[§5b Highlighting](Guide-Authoring-Reference#5b-highlighting) below.
+
 ### Where the tokens expand (0.9.1)
 
 A guide's text is shown in more than one place: the popup when it fires, the Guide Codex, the
@@ -558,3 +563,89 @@ or buildable pieces. It uses `first_login` (raven) for discovery and `timed` or
 | `timed` trigger without unique `id:` | Each timed step needs a globally unique `id:` value |
 | NPC prefab name for a mod that adds no NPC | Use `first_login`, `item_acquired`, or `boss_defeated` instead |
 | Build piece for a mod that adds no pieces | Use `first_login` or `item_acquired` to introduce the mod |
+
+---
+
+## 5b. Highlighting
+
+Long guides get skimmed. A `highlight:` block colours the words that must survive the skim —
+a hotkey, an item name, a cost, a warning — anywhere your text is displayed.
+
+```yaml
+highlight:
+  - any: ["[F7]", "[E]", "Shift + E"]
+    color: "#8FD5FF"
+    style: "Bold"
+  - text: "Communion Totem"
+    color: "#F0C868"
+    style: "Bold"
+```
+
+### Fields
+
+| Field | Meaning |
+|---|---|
+| `text` | The phrase to highlight. Use this or `any`. |
+| `any` | A list of phrases sharing one style — shorthand for repeating the rule. |
+| `color` | `#RRGGBB` or `#RRGGBBAA`; the leading `#` is optional. Omit to restyle without recolouring. |
+| `style` | `Bold`, `Italic`, `Underline`, `Strikethrough` — combine them: `"Bold Italic"`. |
+| `size_percent` | Font size for the span as a % of the surrounding text (`120` = 120%). `0` leaves it alone. |
+| `first` | Highlight only the first occurrence instead of every one. |
+| `match_case` | Match case exactly. Default `false`, so `totem` matches `Totem`. |
+| `whole_word` | Force word-boundary matching on or off. Leave unset for the automatic behaviour below. |
+
+### Where you can put it
+
+| Placed at | Applies to |
+|---|---|
+| The **root** of any YAML file | Every entry on the server. The lists from **all** your YAML files are merged together — unlike `tracker:`, where the first file wins. This is the place for shared vocabulary: hotkeys, boss names, mod names. |
+| An **entry** (`highlight:` alongside `title:`) | That entry's text only. |
+| A **chain step** | That step's text only. |
+
+When two rules could claim the same words, the most specific wins: **step → entry → root**.
+
+### How matching works
+
+- **Whole words, automatically.** A phrase that starts *and* ends with a letter or digit matches
+  on word boundaries, so a rule for `Guard` never lights up inside `Guardian`. A phrase with
+  punctuation on either end — `[F7]`, `(Locked`, `Shift + E` — matches literally, anywhere.
+  Set `whole_word: true`/`false` to override.
+- **Case-insensitive** unless you set `match_case: true`.
+- **Order matters.** List a longer phrase *before* any shorter phrase it contains, so the
+  specific rule claims the span first. `"Greydwarf Shaman Lord"` before `"Neck Lord"`; `"[F7]"`
+  before a bare `"F7"`.
+- **A highlighted span is final.** Once one rule has claimed some words, later rules skip them.
+  That is what keeps the colour tags from nesting into something the game cannot render — and
+  it is why rule order is your precedence tool.
+- **Your own markup is safe.** Matching never looks inside an existing rich-text tag, so a
+  `<color>` you wrote yourself is never corrupted. Text *between* tags is still matchable.
+- A bad `color:` value is dropped with a warning in the log rather than printed as broken markup.
+
+### Where it shows up
+
+Every in-game surface: `raven`, `message`, `chat`, `rune`, `intro`, `conversation`, `bubble`,
+plus the Guide Codex, the HUD tracker, and NPC hover text.
+
+**Not Discord.** Webhook posts are deliberately left plain — a Discord message has no idea what
+`<color=#F0C868>` means and would print it literally. This covers `announce.discord`,
+`discord_on_complete`, and the `discord` reward. The `chat_message` reward *is* highlighted,
+since it renders in the in-game chat.
+
+Highlighting runs **after** token substitution, so a rule can match text a token produced (a
+player name, a creature name) while never seeing the tokens themselves.
+
+### Keeping it useful
+
+Highlighting is a spotlight, not a paint job. If half a sentence lights up, nothing does. A
+palette of three or four roles, applied only to words the reader must *act* on, works far better
+than colouring every proper noun:
+
+| Role | Suggested | For |
+|---|---|---|
+| Keys and commands | cyan `#8FD5FF` | What the player physically presses |
+| Named systems and items | gold `#F0C868` | The nouns a sentence is about |
+| Costs, caps, cadence | amber `#FFB86B` | The numbers that decide a plan |
+| Restrictions and losses | red `#FF9E8A` | What goes wrong if this is missed |
+
+A worked example covering a whole server's vocabulary ships in the repo at
+[`examples/00_highlights.yaml`](https://github.com/yesu0725/Valheim-ServerGuide/blob/master/examples/00_highlights.yaml).
