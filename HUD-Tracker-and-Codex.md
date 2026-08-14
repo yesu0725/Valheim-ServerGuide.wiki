@@ -97,10 +97,38 @@ Press **F3** (default) to open the Codex. Press **F3** again or **Escape** to cl
 
 The Codex panel has two sections:
 
-- **Left panel** — Category list. Click a category to filter entries.
-- **Right panel** — Entry list for the selected category. Each entry shows its title, description, and a completion indicator.
+- **Left pane** — the guide list. Guides are grouped under their category heading; click any guide to read it. At the bottom are the page arrows and the hidden-guide toggle.
+- **Right pane** — the detail view for the selected guide: title, completion badge, the pin/hide pills, the body text, and any upcoming (locked) steps.
 
-Entries marked `category: "Crafting"` in YAML are grouped under "Crafting" in the Codex. Entries without a category appear in a default group.
+Entries marked `category: "Crafting"` in YAML are grouped under a `CRAFTING` heading in the list. Entries without a category appear under `GENERAL`.
+
+### Paging the guide list
+
+The list is **paged**, not scrolled:
+
+```
+[<]   Page 2 / 4   [>]
+```
+
+Each page holds as many rows as physically fit — roughly eighteen guides, fewer when the guides are spread across many categories. A category that runs past a page break repeats its heading on the next page, so a guide is never listed under the wrong one. The arrows grey out on the first and last page.
+
+Paging exists because a long-running server accumulates guides indefinitely: every guide a player has ever triggered stays listed. If your list is regularly running to many pages, that is the signal to use the hide feature below.
+
+### Hiding guides you are done with
+
+Select a guide and click the **`[ ] Hide from list`** pill in the right pane (next to `Show on Tracker`):
+
+```
+[ ] Hide from list        ->  [x] Hidden — unhide
+```
+
+Unlike the tracker pin, this works on **completed** guides too — usually exactly what you want out of the way.
+
+To bring one back, click **`[ ] Show hidden (N)`** at the bottom of the left pane. Hidden guides reappear in the list dimmed and marked with `[-]`; select one and click the pill again to unhide it. Click the toggle again to return to the normal list.
+
+**Hiding is display-only and per-character.** A hidden guide still fires, still tracks on the Progress Panel, still announces to Discord, and still pays its rewards — it simply does not occupy a row. The preference is stored on the character (`VSG.hid` in `m_customData`), so it travels with that character between servers, and each of your characters keeps its own hidden list.
+
+Admins should know that `vsg_reset` clears the hidden flag — both `vsg_reset all` and `vsg_reset <id>`. A quest that was reset for retesting must not stay invisible in the list.
 
 ### Pinning quests to the Progress Panel
 

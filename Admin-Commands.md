@@ -1,8 +1,8 @@
 # Admin Commands
 
-ValheimServerGuide adds five console commands for testing and moderation: `vsg_list`, `vsg_list_player`, `vsg_reset`, `vsg_reset_player`, and `vsg_debug`. Open the F5 console to use them. All are admin-only.
+ValheimServerGuide adds six console commands: five for testing and moderation — `vsg_list`, `vsg_list_player`, `vsg_reset`, `vsg_reset_player`, `vsg_debug` — plus `vsg_refresh`, which **any player** can run. Open the F5 console to use them.
 
-> **Requirement:** You must have `devcommands` enabled and be an admin. In single-player or as the host, you always qualify. On a dedicated server, you must be listed in `adminlist.txt`.
+> **Requirement:** The five admin commands need `devcommands` enabled and admin rights. In single-player or as the host, you always qualify. On a dedicated server, you must be listed in `adminlist.txt`. `vsg_refresh` has no such requirement — see below.
 
 ---
 
@@ -63,6 +63,7 @@ Clears all player-scope state for the **current character**:
 - Every `max_fires` counter (`VSG.fc.*`) — **required** so capped entries like `player_death` tips can fire again
 - All chain progress, NPC item-submit counts, kill counts, and item-acquired goal state
 - HUD progress-panel pins (`VSG.trk`) — reset quests are no longer pinned
+- Codex hidden-guide preferences (`VSG.hid`) — the guide list goes back to showing everything
 - All in-memory cooldowns
 - The raven display queue and dungeon-deferred raven queue
 - Stale vanilla raven temp-texts for all VSG entries (so raven re-show isn't blocked by a leftover `Raven.m_tempTexts` entry)
@@ -84,6 +85,7 @@ Clears the fired state and cooldown for a single entry. The command auto-detects
 For a single-id reset, the following are also cleared for that entry:
 - The `max_fires` counter (`VSG.fc.<id>`)
 - Its HUD progress-panel pin (`VSG.trk`)
+- Its Codex hidden flag (`VSG.hid`) — a reset quest must not stay invisible in the guide list
 - Any pending raven queue entry or dungeon-deferred entry
 - Any stale `RavenText` in the vanilla `Raven.m_tempTexts` list (so the raven can re-show without being blocked by a leftover from before the reset)
 - The vanilla `Player.m_shownTutorials` seen-flag (for raven entries)
@@ -119,6 +121,34 @@ vsg_debug
 - The **last 10 fired** entry IDs this session (a session-only ring buffer — not persisted across relog).
 
 Use it to confirm why an entry is or isn't firing and to verify that state cleared after a `vsg_reset`.
+
+---
+
+## `vsg_refresh` — available to every player
+
+```
+vsg_refresh
+```
+
+Rebuilds the Guide Codex and the Progress Panel and re-pulls the guide data from the server. This is the **only VSG command that is not admin-gated**, because it reads and writes no guidance state — a player whose Codex looks stale or half-drawn can repair it themselves without waiting for an admin.
+
+What it does:
+
+1. Asks the server to re-send its guide config (skipped in single-player or when hosting — you already own the YAML).
+2. Re-pulls your character's server-side chain progress.
+3. Destroys and rebuilds the Codex panel from scratch, reopening it if it was open.
+4. Re-applies the Progress Panel's layout and repaints its rows.
+
+Output:
+
+```
+vsg_refresh: rebuilt Codex + tracker (150 entries currently loaded).
+vsg_refresh: requested a fresh config from the server — reopen the Codex in a moment if it still looks wrong.
+```
+
+The second line appears only when connected to a remote server. Steps 1 and 2 complete asynchronously, so the panels repaint a second time on their own when the data lands — you do not need to run the command twice.
+
+**When to point a player at it:** their Codex is empty although other players see guides; the guide list looks stale after you hot-reloaded the server YAML; or the Codex was opened during a rough zone load and did not draw correctly. If `vsg_refresh` does not fix it, the problem is in the config or the entry's visibility gates — use `vsg_debug` next.
 
 ---
 
