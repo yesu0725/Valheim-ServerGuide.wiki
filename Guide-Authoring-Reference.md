@@ -54,7 +54,7 @@ or whichever mode best fits the context.
 |---|---|---|
 | `equip` | `message` | Brief tip; rune would be too disruptive on equip |
 | `npc_interacted` | `message` | Short-press E on a trader; brief tooltip-style tip |
-| `npc_conversation` | `conversation` | Hold E on a trader; opens choice panel |
+| `npc_conversation` | `conversation` | Shift + E on a trader; opens choice panel |
 | `npc_item_submit` | `rune` | Player submits an item to an NPC altar |
 | `location_entered` | `message` | Player steps into a named location |
 | `entry_finished` | *(inherits)* | Use the mode of the entry being chained to |
@@ -163,9 +163,14 @@ otherwise it falls back to the final step's `message`. The three fields serve di
 
 | Field | Level | When shown | Purpose |
 |---|---|---|---|
-| `description` | step | While this step is incomplete (Codex body + tracker tooltip) | What to do to advance |
+| `description` | step | While this step is incomplete (Codex body + tracker Expand Full row / tooltip) | What to do to advance |
+| `description` | entry | Same surfaces, when there is no step to carry it | The objective for a **non-chain** quest |
 | `message` | step | When the trigger fires (in-game popup); also Codex recap if no `summary` | What the player learns / reward context |
 | `summary` | entry | In the Codex body whenever the entire entry is complete | Short recap of the whole quest |
+
+> Set the entry-level `description` on every non-chain quest — kill counts, item submits and
+> collection goals have no step, so without it the tracker shows a title and a progress bar and
+> never tells the player what to do.
 
 ```yaml
 steps:

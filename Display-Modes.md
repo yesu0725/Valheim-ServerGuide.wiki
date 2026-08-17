@@ -60,6 +60,25 @@ display:
 - Text tokens are supported and expanded live.
 - `display.topic` is not used in message mode.
 
+### Several quests, one centre message
+
+Valheim's centre message holds exactly **one** string — writing a second in the same frame
+replaces the first before it is ever drawn. That matters as soon as two quests share a trigger:
+killing one Greyling while both *Thin the Wilds* and *Thin the Pack* are active used to show only
+one of them advancing.
+
+The mod now collects everything it wants to put there in a frame and shows it as **one message,
+one line per quest**:
+
+```
+Thin the Wilds: 3/15
+Thin the Pack: 7/20
+```
+
+This covers `kill` and `npc_item_submit` progress, `message` + `position: Center` entries, and the
+`Received: …` reward summary — so a quest completing at the same moment another advances no longer
+wipes out the other's feedback. Nothing to configure; it is automatic.
+
 ---
 
 ## `chat`
@@ -99,6 +118,13 @@ display:
 With no `rune:` block, you get the themed defaults: a gold header, parchment body, dark stone
 background, and a 0.35s fade in/out — a strict visual upgrade over the old plain rune reading with
 zero config changes needed.
+
+> **Fixed in 0.12.0:** the **first** rune reading of each session ignored its `width:` and came out
+> as a narrow column of text, while every later reading in the same session was correct. The width
+> is clamped against the screen so an oversized value cannot push text off both edges, and that
+> clamp was reading the screen size before the panel's canvas existed — so it collapsed to its
+> 240-pixel floor. If you had raised `width:` to work around it, you can set it back to the width
+> you actually want.
 
 **Best for:** Lore reveals, milestone text, dramatic in-world reading moments, quick reference
 pages (with a bullet list).
@@ -143,7 +169,7 @@ Right`.
 | `item_style` | `Normal` | List row font style |
 | `background_color` | dark stone | Panel fill |
 | `accent_color` | bronze | Header/body divider rule color |
-| `width` | `620` | Panel width in pixels (clamped 240–1200) |
+| `width` | `620` | Panel width in pixels (clamped to 240–1200, and to the screen width less a small margin) |
 | `fade_in` | `0.35` | Fade-in duration, seconds (`0` = instant) |
 | `fade_out` | `0.35` | Fade-out duration, seconds (`0` = instant) |
 
@@ -329,8 +355,10 @@ and scroll rather than clip.
 |---|---|
 | `conversation` | The panel grows upward from a fixed point above the bottom edge, sized to the text. Past 82% of screen height the body scrolls instead of growing. Choice buttons wrap onto extra rows and grow to fit wrapped labels. |
 | `rune` | Body and bullet list share a scroll view, capped at 86% of screen height. |
-| `message` + `position: Center` | Word-wraps at 70% of screen width. (Vanilla's centre text is a single non-wrapping line, so before 0.10.0 a full sentence ran off both edges.) |
-| `message` + `position: TopLeft` | Vanilla toast behaviour, unchanged. |
+| `message` + `position: Center` | Word-wraps at 70% of screen width, and several simultaneous messages stack as separate lines rather than overwriting each other. (Vanilla's centre text is a single non-wrapping line, so before 0.10.0 a full sentence ran off both edges.) |
+| `message` + `position: TopLeft` | Wraps instead of running off the screen edge; otherwise vanilla toast behaviour. |
+| F10 tracker | Rows and descriptions wrap to as many lines as they need; the panel grows. Nothing is ellipsised. |
+| Codex | Sidebar quest titles wrap onto a second line and the row grows to fit, the detail title band grows, and Upcoming Steps show each locked step in full. |
 | `chat` | Wraps in the chat panel as normal. |
 | `bubble` | Wraps above the NPC's head; grows extra lines. |
 | `raven`, `intro` | **Fixed-size vanilla art — these do not grow.** Text is never dropped, but a long passage will spill past the parchment. If an entry needs more than a few sentences, use `rune` or `conversation`. |
@@ -338,3 +366,36 @@ and scroll rather than clip.
 Before 0.10.0 the conversation panel had a fixed four-line body with ellipsis overflow, so
 anything past roughly 360 characters was silently discarded. If you shortened dialogue to fit,
 you can put it back.
+
+---
+
+## Panel layering and the mouse
+
+**Every panel the mod owns draws above the entire game interface.** The health/stamina bars, the
+hotbar and the crosshair used to paint over them — Valheim's own interface elements do not share a
+single stacking order, so a mod panel that clears one of them can still lose to the next. All of
+ServerGuide's surfaces now sit at the top, in this order among themselves:
+
+```
+Progress Panel (F10)  →  conversation  →  rune  →  Codex (F3)  →  intro cinematic
+```
+
+Consequence worth knowing: they also draw over the pause menu. The Codex closes on ESC instead of
+opening the menu, so in practice this only shows up if you open the menu with the Progress Panel on
+screen.
+
+### Crosshair
+
+The crosshair and the hover-name text next to it are **hidden while the Codex, an NPC conversation,
+a rune reading or the intro is on screen**. You have a free mouse cursor at that point, so a
+centre-screen aiming reticle only sits in the middle of the text. Both come back the instant the
+surface closes — nothing is toggled permanently, and no setting is involved.
+
+### Mouse wheel
+
+Every scrolling area in the mod — the Codex guide list, the Codex detail text, "Upcoming Steps", the
+rune reading and the conversation body — scrolls with the wheel at a fixed distance per notch, and
+can also be dragged.
+
+While the **Codex** is open the wheel is reserved for it: it does not zoom the camera or cycle your
+hotbar. The other panels leave the game's wheel behaviour alone.

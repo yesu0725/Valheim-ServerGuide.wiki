@@ -7,29 +7,58 @@ The progress panel is an on-screen widget that shows the quests a player has cho
 ### Pin model — how quests get on the panel
 
 - The panel is **hidden by default**, even when the player has quests in progress.
-- To show a quest, open the **Codex (F3)**, select an in-progress quest, and click the **`Show on Tracker`** pill. This pins the quest and **unhides the panel**.
+- To show a quest, open the **Codex (F3)**, select an in-progress quest, and click the **`[ ] Pin to Tracker`** pill. This pins the quest and **unhides the panel**. (The pill read `Show on Tracker  (click to pin)` before 0.12.0.)
 - Only **in-progress, trackable** quests have the pill: guide chains, multi-count `kill` quests, multi-count `npc_item_submit` quests, and `item_acquired` count/goal quests. Finished quests and one-off tip entries have **no pill**.
 - Pins are **persistent** per character — a pinned quest stays pinned across the play session and survives a relog (though the panel itself starts hidden each login until shown).
 - When a pinned quest **completes**, it loses its pill in the Codex and automatically drops off the panel.
 
-### Showing / hiding — F10
+### Three views — F10 cycles
 
-- Press **F10** (default) to show or hide the panel.
-- Hiding with F10 does **not** unpin anything — the pinned quests are still "in" the panel. Press F10 again (or pin another quest in the Codex) and they reappear.
-- The hotkey is configurable in the BepInEx config (`TrackerHotkey`) or in `guidance.yaml` under the `tracker:` section.
+**F10 does not toggle; it cycles.** Each press moves to the next view and wraps around:
+
+```
+Collapsed  ──F10──▶  Expand Titles  ──F10──▶  Expand Full  ──F10──▶  Collapsed
+```
+
+| View | On screen |
+|---|---|
+| **Collapsed** | The badge only. |
+| **Expand Titles** | Badge + `GUIDES` + one row per pinned quest (title and progress bar). |
+| **Expand Full** | The same, plus each quest's description under its row. |
+
+```
+Collapsed                  Expand Titles              Expand Full
+──────────────────         ──────────────────         ──────────────────────
+Show Quests (2) [F10]      Show Desc [F10]            Hide Quests [F10]
+drag to move (…)           drag to move (…)           drag to move (…)
+                           GUIDES                     GUIDES
+                           > Quest 1  [====] 1/4      > Quest 1  [====] 1/4
+                           > Quest 2  [==] 1/2          Do this and go there.
+                                                      > Quest 2  [==] 1/2
+                                                        Go here and do that.
+```
+
+**Expand Full exists so objectives can be read without freeing the cursor** to hover a row. The hover tooltip therefore only appears in Expand Titles — in Expand Full the same text is already on screen.
+
+- The badge label always names **what the next press will do**, so a player who has never touched F10 can read `Show Quests [F10]` and learn both that the key does something and what it does.
+- Cycling never unpins anything — pinned quests stay "in" the panel while collapsed, and the badge shows how many.
+- The view starts **Collapsed** each session. Pinning a quest in the Codex opens the panel to at least Expand Titles, but never pulls you out of Expand Full.
+- The hotkey is configurable in the BepInEx config (`TrackerHotkey`) or in `guidance.yaml` under the `tracker:` section. The `[F10]` shown in the badge follows whatever you set.
 
 ### No input lock — moving and dragging
 
 - While the panel is showing during normal play, it **does not freeze the player or show the cursor**. You can move, look, and attack as usual.
-- The panel can be **dragged anywhere on screen**. Because dragging needs a free cursor, you can only move it while the **inventory** or the **ESC menu** is open: open a menu, then click-drag the panel to a new spot.
+- The panel can be **dragged anywhere on screen** — grab either the panel or the badge above it. Because dragging needs a free cursor, you can only move it while the **inventory** or the **ESC menu** is open: open a menu, then click-drag to a new spot. The badge says so (`drag to move (with inventory open)`).
+- The badge always travels with the panel, and the panel grows downward from wherever you dropped it.
 - The dragged position is **saved per character** and reused on the next login.
 
 ### Rows, badge, and tooltips
 
 - Shows up to **3 pinned quests** by default (`TrackerMaxVisible`). Additional pinned quests collapse into a `+N more — press [F3] for Codex` label.
-- Counter / multi-count quests show a `current/goal` progress indicator. Hovering a row (while the cursor is free) reveals the step's `description` tooltip; for multi-goal `item_acquired` entries the tooltip lists each item's progress (e.g. `FineWood: 18/30`).
+- Counter / multi-count quests show a `current/goal` progress indicator. Long titles **wrap** onto as many lines as they need — nothing is ever cut off with an ellipsis.
+- Descriptions come from the current step's `description:`, falling back to the entry-level `description:`. Non-chain quests (kill counts, item submits, collection goals) have no step, so the entry-level field is the only source — set it or those quests show no objective in Expand Full. For multi-goal `item_acquired` entries the line lists each item's progress (e.g. `FineWood: 18/30`).
 - When a quest completes, the row flashes gold and a level-up VFX plays on the player.
-- A small corner hint badge (`[F10] Quests (2)`) stays visible — even when the panel is hidden — showing how many pinned quests are active so the player knows there's something to re-open. Disable it with `badge_enabled: false`.
+- The badge sits directly above the panel and stays visible even when collapsed, showing the pinned count so the player knows there's something to open. Disable it with `badge_enabled: false`.
 
 ---
 
@@ -44,7 +73,7 @@ The panel can be configured in two places:
 | `TrackerEnabled` | `true` | Show or hide the panel entirely |
 | `TrackerPosition` | `TopRight` | Corner anchor (used until the player drags the panel) |
 | `TrackerMaxVisible` | `3` | Max pinned quests shown before "+N more" |
-| `TrackerHotkey` | `F10` | Show/hide hotkey |
+| `TrackerHotkey` | `F10` | View-cycle hotkey |
 | `TrackerBadgeEnabled` | `true` | Show corner badge |
 
 **2. YAML `tracker:` section** — applies live on YAML reload (wins over BepInEx config):
@@ -63,15 +92,18 @@ tracker:
   completion_vfx_enabled: true
 ```
 
-> **Note:** `auto_hide_delay` and `fade_duration` are deprecated and ignored as of v0.6.0 — the panel no longer auto-hides or fades. It stays visible until the player hides it (F10) or unpins every quest. Once a player drags the panel, their saved position overrides `anchor`/`offset_x`/`offset_y`.
+> **Note:** `auto_hide_delay` and `fade_duration` are deprecated and ignored as of v0.6.0 — the panel no longer auto-hides or fades. It stays visible until the player cycles back to Collapsed (F10) or unpins every quest. Once a player drags the panel, their saved position overrides `anchor`/`offset_x`/`offset_y`.
 
 Changes to the YAML `tracker:` section take effect immediately on save — no server restart or reconnect needed.
 
 ---
 
-### Step Tooltips
+### Descriptions — the objective line
 
-When hovering a tracker row, the step's `description` field is shown as a tooltip:
+The same text serves two surfaces: it is printed under the row in **Expand Full**, and shown as a
+hover tooltip in **Expand Titles**. Write it as *what the player has to do*.
+
+**Chain entries** — put it on the step, so it changes as the chain advances:
 
 ```yaml
 steps:
@@ -82,6 +114,20 @@ steps:
       They drop Troll Hide and Troll Trophy on death.
       Bring a fire arrow bow for ranged advantage.
 ```
+
+**Non-chain entries** — kill counts, item submits and collection goals have no step to carry it,
+so use the **entry-level** `description:`. Without it those quests show a title and a progress bar
+and never say what to do:
+
+```yaml
+- id: vc_daily_hunt_meadows
+  title: "Thin the Wilds"
+  trigger: { type: kill, creature: Greyling, count: 15 }
+  description: "Cull 15 Greylings."
+```
+
+Long descriptions wrap onto as many lines as they need; hard line breaks in a YAML block scalar are
+flattened to spaces so the panel stays tidy.
 
 ---
 
@@ -97,26 +143,43 @@ Press **F3** (default) to open the Codex. Press **F3** again or **Escape** to cl
 
 The Codex panel has two sections:
 
-- **Left pane** — the guide list. Guides are grouped under their category heading; click any guide to read it. At the bottom are the page arrows and the hidden-guide toggle.
-- **Right pane** — the detail view for the selected guide: title, completion badge, the pin/hide pills, the body text, and any upcoming (locked) steps.
+- **Left pane** — the guide list. Guides are grouped under their category heading; click any guide to read it. At the bottom is the hidden-guide toggle.
+- **Right pane** — the detail view for the selected guide: title, completion badge, the pin/hide pills, the body text, and any upcoming (locked) steps. The **Upcoming Steps** section only appears when the guide actually has locked steps left; for everything else — most quests — the guide text takes that space instead.
 
 Entries marked `category: "Crafting"` in YAML are grouped under a `CRAFTING` heading in the list. Entries without a category appear under `GENERAL`.
 
-### Paging the guide list
+### The Codex window
 
-The list is **paged**, not scrolled:
+The Codex is drawn as one of Valheim's own windows: the **player inventory** frame, with the same
+carved border, the same darker interior boxes behind the guide list and the guide text, the same
+buttons (including their hover and press states), and the same font the inventory letters itself
+with.
 
-```
-[<]   Page 2 / 4   [>]
-```
+None of that is shipped with the mod. It is read from the inventory window the running game already
+has in memory, which means two things worth knowing:
 
-Each page holds as many rows as physically fit — roughly eighteen guides, fewer when the guides are spread across many categories. A category that runs past a page break repeats its heading on the next page, so a guide is never listed under the wrong one. The arrows grey out on the first and last page.
+- The Codex matches **your** install — if a UI mod restyles the inventory, the Codex follows it.
+- If the art cannot be found for any reason, every part of the panel falls back to the flat colour
+  fills earlier versions used. Plainer, never broken. The mod logs a `[vanilla-ui]` line at startup
+  naming what it resolved.
 
-Paging exists because a long-running server accumulates guides indefinitely: every guide a player has ever triggered stays listed. If your list is regularly running to many pages, that is the signal to use the hide feature below.
+The window takes about 80% of the screen height at any resolution and GUI scale, keeping the
+inventory frame's proportions so its border is never stretched. Change your resolution or GUI scale
+and the next time you open the Codex it re-fits itself.
+
+### Scrolling the guide list
+
+The list is one continuous column. Scroll it with the **mouse wheel** anywhere over the pane, or drag the thin scrollbar down its right edge — the scrollbar only appears when there are more guides than fit, so its presence is the cue that there is more below.
+
+While the Codex is open the wheel belongs to the Codex: it does **not** zoom the camera or cycle your hotbar. The right pane's guide text and the "Upcoming Steps" section scroll the same way.
+
+> **Earlier versions paged this list** with `[<] Page 2 / 4 [>]` arrows in the footer. Those are gone — a category that straddled a page break had to repeat its heading, and hiding a guide reshuffled everything onto different pages.
+
+A long-running server accumulates guides indefinitely: every guide a player has ever triggered stays listed. If a player's list is getting unwieldy, the hide feature below is the answer.
 
 ### Hiding guides you are done with
 
-Select a guide and click the **`[ ] Hide from list`** pill in the right pane (next to `Show on Tracker`):
+Select a guide and click the **`[ ] Hide from list`** pill in the right pane (next to `Pin to Tracker`):
 
 ```
 [ ] Hide from list        ->  [x] Hidden — unhide
@@ -126,13 +189,13 @@ Unlike the tracker pin, this works on **completed** guides too — usually exact
 
 To bring one back, click **`[ ] Show hidden (N)`** at the bottom of the left pane. Hidden guides reappear in the list dimmed and marked with `[-]`; select one and click the pill again to unhide it. Click the toggle again to return to the normal list.
 
-**Hiding is display-only and per-character.** A hidden guide still fires, still tracks on the Progress Panel, still announces to Discord, and still pays its rewards — it simply does not occupy a row. The preference is stored on the character (`VSG.hid` in `m_customData`), so it travels with that character between servers, and each of your characters keeps its own hidden list.
+**Hiding is display-only and per-character.** A hidden guide still fires, still tracks on the Progress Panel, still announces to Discord, and still pays its rewards — it simply does not occupy a row. The preference is stored as `VSG.hid` in that character's progress file on the server ([Player Progress Storage](Player-Progress-Storage)), so each of your characters keeps its own hidden list — per server, since each server keeps its own progress files.
 
 Admins should know that `vsg_reset` clears the hidden flag — both `vsg_reset all` and `vsg_reset <id>`. A quest that was reset for retesting must not stay invisible in the list.
 
 ### Pinning quests to the Progress Panel
 
-When you select an **in-progress, trackable** quest, a **`Show on Tracker`** pill appears in the right pane:
+When you select an **in-progress, trackable** quest, a **`[ ] Pin to Tracker`** pill appears in the right pane (it reads `[x] Pinned to Tracker` once pinned):
 
 - Click it to **pin** the quest to the [Progress Panel](#progress-panel-hud-tracker) (F10). Pinning also unhides the panel.
 - Click again to **unpin** it.

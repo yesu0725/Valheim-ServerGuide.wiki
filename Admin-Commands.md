@@ -79,7 +79,7 @@ vsg_reset first_bronze_sword
 
 Clears the fired state and cooldown for a single entry. The command auto-detects scope:
 
-- **Player-scope ID** — cleared from the local character's `m_customData`. Only affects the admin running the command.
+- **Player-scope ID** — cleared from the local character's own progress file ([Player Progress Storage](Player-Progress-Storage)). Only affects the admin running the command.
 - **Global-scope ID** — must be run on the server/host. Removes the `VSG.<id>` global key from `ZoneSystem`. The entry can fire again for the entire world.
 
 For a single-id reset, the following are also cleared for that entry:
@@ -117,7 +117,9 @@ vsg_debug
 ```
 
 - All entries currently **eligible to fire** (gates passing) right now.
-- Every `VSG.*` key in your `m_customData` (fired set, counters, chain/submit/goal/node/pin state).
+- Which **progress storage** is in use — `server-side`, `local file`, or `character file (legacy fallback)`. See [Player Progress Storage](Player-Progress-Storage) for what each means; a `legacy fallback` here usually means the mod is missing or out of date server-side.
+- Every `VSG.*` key in your progress store (fired set, counters, chain/submit/goal/node/pin state).
+- How many **pre-migration leftovers** remain in your character file, if any (an unused backup — see [Player Progress Storage](Player-Progress-Storage)).
 - The **last 10 fired** entry IDs this session (a session-only ring buffer — not persisted across relog).
 
 Use it to confirm why an entry is or isn't firing and to verify that state cleared after a `vsg_reset`.

@@ -1,15 +1,19 @@
 # NPC Conversations
 
-The NPC conversation system lets you attach dialogue panels to trader NPCs (Haldor, Hildir, BogWitch). Players hold E near the NPC to open a custom dialogue instead of the store.
+The NPC conversation system lets you attach dialogue panels to trader NPCs (Haldor, Hildir, BogWitch). Players press **Shift + E** on the NPC to open a custom dialogue instead of the store.
 
 ---
 
 ## How It Works
 
-- **Tap E** on a trader → opens the store normally (vanilla behaviour). Also fires `npc_interacted` entries.
-- **Hold E (≥ 0.5 s)** on a trader → opens the conversation panel if a matching `npc_conversation` entry exists and its gates pass.
+- **E** on a trader → opens the store normally (vanilla behaviour), with no delay. Also fires `npc_interacted` entries.
+- **Shift + E** on a trader → opens the conversation panel if a matching `npc_conversation` entry exists and its gates pass.
 
-When a conversation entry is eligible, the trader's hover tooltip gains an extra line: `[Hold E] Quest`.
+When a conversation entry is eligible, the trader's hover tooltip gains an extra line: `[Shift + E] Quest`.
+
+Either Shift key works, as does the key bound to **Run** (Shift by default), which is how a gamepad reaches conversations.
+
+> Earlier versions used a 0.5 s **hold** on E. That meant every ordinary trade had to wait out the hold timer before the store could open, so it was replaced with the modifier.
 
 ---
 
@@ -198,7 +202,7 @@ A node choice with **neither** `goto_node` **nor** `goto` ends the conversation 
 
 ## NPC Hover Text
 
-By default an eligible conversation NPC shows `[Hold E] Quest` on hover. Override it per entry with a `hover_text:` block, keyed by state:
+By default an eligible conversation NPC shows `[Shift + E] Quest` on hover. Override it per entry with a `hover_text:` block, keyed by state:
 
 ```yaml
 - id: bogwitch_brew

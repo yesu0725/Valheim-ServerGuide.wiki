@@ -50,6 +50,14 @@ This is the file you edit to write your guidance content. It comes pre-populated
 
 The mod watches this file for changes. Save the file and every connected client receives the updated config within seconds — **no server restart required**.
 
+Once players start playing, a second folder appears beside it:
+
+```
+BepInEx/config/ValheimServerGuide/PlayerProgress/
+```
+
+This holds one file per character recording that character's quest progress. **Include it in your backups** — unlike `guidance.yaml`, it cannot be regenerated. See [Player Progress Storage](Player-Progress-Storage) for the format, how progress from older versions migrates, and the setting that moves the folder outside `config/`.
+
 ---
 
 ## Your First Entry
@@ -74,13 +82,13 @@ Save the file. The next player to log in for the first time will see Hugin deliv
 
 ## The Codex
 
-Players can open the in-game guide browser at any time by pressing **F3** (default). It shows all guidance entries grouped by category, with their title, description, and completion status. Press **F3** again (or Escape) to close it.
+Players can open the in-game guide browser at any time by pressing **F3** (default). It shows all guidance entries grouped by category, with their title, description, and completion status. The list scrolls with the mouse wheel — while the Codex is open the wheel does not zoom the camera. Press **F3** again (or Escape) to close it.
 
 ---
 
 ## The Progress Panel
 
-The progress panel (top-right by default) shows the quests a player has **pinned**, with a `current/goal` count for counter steps. It is **hidden by default** — players pin an in-progress quest from the Codex (F3 → **Show on Tracker**), which unhides the panel. Press **F10** (default) to show/hide it. It doesn't lock movement or show the cursor, and players can drag it anywhere while the inventory or ESC menu is open. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for details.
+The progress panel (top-right by default) shows the quests a player has **pinned**, with a `current/goal` count for counter steps. It is **hidden by default** — players pin an in-progress quest from the Codex (F3 → **Pin to Tracker**), which unhides the panel. Press **F10** (default) to show/hide it. It doesn't lock movement or show the cursor, and players can drag it anywhere while the inventory or ESC menu is open. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for details.
 
 ---
 
@@ -101,3 +109,4 @@ This file lets players (and the server admin) adjust display settings, hotkeys, 
 - [YAML Configuration](YAML-Configuration) — Learn the full schema.
 - [Trigger Types](Trigger-Types) — See all the ways you can trigger guidance.
 - [Display Modes](Display-Modes) — Choose how messages appear.
+- [Player Progress Storage](Player-Progress-Storage) — What to back up, and how to diagnose a wrong quest state.

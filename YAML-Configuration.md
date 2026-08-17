@@ -65,7 +65,7 @@ tracker:
   completion_vfx_enabled: true  # spawn level-up VFX on the player when a chain completes
 ```
 
-> The progress panel is **hidden by default** and only shows quests the player pins from the Codex (F3 → *Show on Tracker*). Once a player drags the panel (while the inventory or ESC menu is open), their saved position overrides `anchor`/`offset_x`/`offset_y`. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for the full behaviour.
+> The progress panel is **hidden by default** and only shows quests the player pins from the Codex (F3 → *Pin to Tracker*). Once a player drags the panel (while the inventory or ESC menu is open), their saved position overrides `anchor`/`offset_x`/`offset_y`. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for the full behaviour.
 
 ---
 
@@ -78,6 +78,7 @@ Every entry in `guidances` shares these common fields:
 | `id` | string | **required** | Unique key. Used for fire tracking, `requires`/`stop_when`, and `vsg_reset`. |
 | `title` | string | — | Human-readable title shown in the Codex and HUD tracker. |
 | `category` | string | — | Group label used to organise entries in the Codex left panel. |
+| `description` | string | — | What the player has to do, in a line or two. Shown under the row in the F10 tracker's Expand Full view and as its hover tooltip. Chain entries normally carry this per step; this is the fallback, and the only source for non-chain quests. |
 | `trigger` | TriggerSpec | — | What causes this entry to fire. See [Trigger Types](Trigger-Types). |
 | `display` | DisplaySpec | — | How the message is shown. See [Display Modes](Display-Modes). |
 | `message` | string | — | Short text for single-entry (non-chain) guidance. Overrides `display.text`. |

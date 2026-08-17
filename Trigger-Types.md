@@ -246,7 +246,7 @@ trigger:
   npc: Haldor
 ```
 
-The trader's hover tooltip gains a `[Hold E] Quest` hint when a matching entry is available. See [NPC Conversations](NPC-Conversations) for the full panel setup.
+The trader's hover tooltip gains a `[Shift + E] Quest` hint when a matching entry is available. Shift + E opens the conversation; plain E still opens the store. See [NPC Conversations](NPC-Conversations) for the full panel setup.
 
 ---
 
@@ -460,12 +460,23 @@ Fires on a repeating interval while the player is in the world.
 ```yaml
 trigger:
   type: timed
-  id: my_tip_id        # required — stable identifier used to dispatch this entry
-  interval: "1800"     # seconds as a plain number: 1800 = 30 min, 300 = 5 min, 3600 = 1 h
-                       # or the keywords: "hourly" (3600 s), "daily" (86400 s)
+  id: my_tip_id        # optional — dispatch subject; defaults to the entry's own id
+  interval: "1800"     # seconds (1800 = 30 min), a suffixed duration ("30s", "15m", "2h", "1d"),
+                       # or the keywords "hourly" (3600 s) / "daily" (86400 s)
 ```
 
-The `id` field is required — it acts as the dispatch subject that links the timer to this entry. Without it the timer runs but the entry never fires. The interval is always in **seconds** (plain number); shorthand like `"30m"` or `"1h"` is not supported. Useful for periodic tips, reminders, or time-based events. The interval resets each time the entry fires. Combine with `stop_when` to stop after a condition is met.
+`interval` accepts plain seconds, a suffixed duration (`30s`, `15m`, `2h`, `1d`), or the `hourly` / `daily` keywords. Anything else logs a warning and the entry is skipped. `id` is optional — it is the dispatch subject linking the timer to the entry, and defaults to the entry's own `id`, so you only need it when you want the two to differ.
+
+**The first fire is one full interval after the config loads**, not immediately, and the interval resets each time the entry fires. Useful for periodic tips, reminders, or time-based events. Combine with `stop_when` to stop after a condition is met.
+
+Scope decides which machine runs the timer:
+
+| `scope` | Who runs it |
+|---|---|
+| `player` (default) | **Each client**, from the config the server pushes it. Gates (`requires`, `once`, `cooldown`) are evaluated per player. |
+| `global` | The server/host, which broadcasts the fire to every client. |
+
+Because player-scope timers run client-side, every player needs the mod installed and up to date for them to fire — a server-only update will not do.
 
 > **Limitation:** `timed` only works on **individual (non-chain) entries**. Placing it inside a chain step (`steps:` list) silently does nothing — no coroutine is started for step-level triggers. To deliver a sequence of timed tips one after another, convert each step to its own standalone entry and use `requires: [previous_id]` to gate each one on the previous entry completing.
 

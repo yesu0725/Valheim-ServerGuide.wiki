@@ -22,7 +22,7 @@ Each player has their own independent fire state. If Player A triggers the entry
 Player A crafts a bronze sword → sees the raven popup, entry marked fired for Player A.
 Player B crafts their first bronze sword later → also sees the popup, independently.
 
-**State storage:** The fired ID is stored in `Player.m_customData["VSG.fired"]` — it rides with the character save. If the player creates a new character, their state is clean.
+**State storage:** The fired ID is stored under `VSG.fired` in that character's progress file, which the **server** owns — see [Player Progress Storage](Player-Progress-Storage). It is per character, so a new character starts clean. Because it no longer rides with the character save, quests a player completes in single-player do not count on your server.
 
 ---
 
@@ -110,7 +110,7 @@ This fires for each player on their next login **after** the world event has occ
 
 `vsg_reset <id>` auto-detects scope:
 
-- **Player-scope ID:** Clears from the local player's `m_customData`. Only affects the admin running the command.
+- **Player-scope ID:** Clears from the local player's own progress file. Only affects the admin running the command.
 - **Global-scope ID:** Requires the command to be run on the server or host. Removes the `VSG.<id>` global key from `ZoneSystem` — the entry can fire again for the whole world.
 
 See [Admin Commands](Admin-Commands) for details.
