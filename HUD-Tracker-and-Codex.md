@@ -167,6 +167,15 @@ The window takes about 80% of the screen height at any resolution and GUI scale,
 inventory frame's proportions so its border is never stretched. Change your resolution or GUI scale
 and the next time you open the Codex it re-fits itself.
 
+**Since 0.13.0 the `rune` reading card and the NPC conversation panel are drawn the same way**, so
+every ServerGuide surface now shares one font, one palette and one frame.
+
+**Buttons grow to fit their text (0.13.0).** Padding inside every button is larger, and a label that
+does not fit on one line now wraps instead of running out past the button's edge — the button gets
+taller to hold the second line with its padding intact. On a narrow window or at a high GUI scale
+the `Pin to Tracker` / `Hide from list` bar and the `Show hidden` footer may therefore be a line
+taller; whatever sits below them moves down rather than being painted over.
+
 ### Scrolling the guide list
 
 The list is one continuous column. Scroll it with the **mouse wheel** anywhere over the pane, or drag the thin scrollbar down its right edge — the scrollbar only appears when there are more guides than fit, so its presence is the cue that there is more below.

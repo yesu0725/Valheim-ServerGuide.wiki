@@ -115,9 +115,15 @@ display:
   text: "Long before the gods carved the realms, Hugin watched from the World Tree..."
 ```
 
-With no `rune:` block, you get the themed defaults: a gold header, parchment body, dark stone
-background, and a 0.35s fade in/out — a strict visual upgrade over the old plain rune reading with
-zero config changes needed.
+With no `rune:` block, you get the game's own look: Valheim's **player-inventory window** — its
+font, its carved wood frame, its orange heading over parchment body text, with the reading itself in
+the darker interior box the game uses for long text — and a 0.35s fade in/out. Nothing is shipped
+with the mod; it is read off the running game, and falls back to a plain dark panel if it cannot be.
+
+> **Changed in 0.13.0:** the card used to have its own hand-picked greys and golds, which no longer
+> matched the Codex. It now takes its font, colours and frame from the same place the Codex does, so
+> opening one after the other looks like one mod. Text is a step larger to suit the game's serif
+> face. **Any `rune:` value you set yourself still wins** — only the defaults moved.
 
 > **Fixed in 0.12.0:** the **first** rune reading of each session ignored its `width:` and came out
 > as a narrow column of text, while every later reading in the same session was correct. The width
@@ -154,21 +160,21 @@ Right`.
 | Field | Default | Purpose |
 |---|---|---|
 | `header` | `display.topic` | Header text override |
-| `header_color` | gold | Header color |
-| `header_font_size` | `26` | Header size |
+| `header_color` | vanilla orange | Header color |
+| `header_font_size` | `22` | Header size |
 | `header_style` | `Bold` | Header font style |
 | `header_alignment` | `Center` | Header alignment |
-| `body_color` | parchment | Body color |
-| `body_font_size` | `17` | Body size |
+| `body_color` | vanilla parchment | Body color |
+| `body_font_size` | `16` | Body size |
 | `body_style` | `Normal` | Body font style |
 | `body_alignment` | `Left` | Body alignment |
 | `items` | — | Bullet-list rows below the body (each templated + styled) |
 | `bullet` | `•` | Row glyph (`""` = none) |
-| `item_color` | warm tan | List row color |
-| `item_font_size` | `16` | List row size |
+| `item_color` | vanilla parchment | List row color |
+| `item_font_size` | `15` | List row size |
 | `item_style` | `Normal` | List row font style |
-| `background_color` | dark stone | Panel fill |
-| `accent_color` | bronze | Header/body divider rule color |
+| `background_color` | the vanilla wood frame | Panel fill — a value here replaces the frame with that flat colour |
+| `accent_color` | vanilla divider | Header/body divider rule color |
 | `width` | `620` | Panel width in pixels (clamped to 240–1200, and to the screen width less a small margin) |
 | `fade_in` | `0.35` | Fade-in duration, seconds (`0` = instant) |
 | `fade_out` | `0.35` | Fade-out duration, seconds (`0` = instant) |
@@ -243,6 +249,13 @@ display:
 - Requires a `conversation:` block in the entry to define the choice buttons.
 - While the panel is open, player movement, attacks, inventory, camera, and the pause menu are all disabled.
 - If no choices are defined, a default "Dismiss" button is shown.
+- **Since 0.13.0** the panel is drawn in Valheim's **player-inventory window** — its font, its
+  orange-on-parchment colours and its wood frame — and the choices use the game's own button art,
+  including the real hover, pressed and disabled states. It matches the Codex and the `rune` card.
+- **Choice buttons grow to fit their label.** A long option wraps onto a second line and the button
+  gets taller to hold it with its padding intact, so no label is ever clipped. Up to three options
+  share a row; past three it drops to two per row so each stays wide enough to read.
+- Long body text scrolls once the panel would pass 82% of the screen height — nothing is truncated.
 - See [NPC Conversations](NPC-Conversations) for full setup.
 
 ---
