@@ -149,7 +149,23 @@ trigger:
 
 **Common location names:** `Vendor_BlackForest` (Haldor), `TrollCave02`, `Crypt2` (Burial Chambers), `VikingVillage`
 
-> **Note:** For mod-added locations (e.g. More World Locations AIO), use `location_entered` instead — it detects spawned Location components directly and does not depend on ZoneSystem sync state.
+Mod-added locations work too — the trigger detects spawned `Location` components directly, so anything that physically appears in the world can be matched (a trailing `*` wildcard is supported, same as `location_entered`).
+
+**How to find the right name:** Enable `LogLevel = Debug` in `BepInEx/config/BepInEx.cfg`. Every location found in range is written to the log as `[distance] scene scan in range: 'PrefabName'`, showing the exact name to use.
+
+### Range on a dedicated server
+
+*(Behaviour corrected in 0.13.1 — before that, `distance` never fired at all for players on a dedicated server.)*
+
+Valheim only builds its full list of world locations on the machine that generated the world, so a player connected to a dedicated server never receives it. The trigger therefore looks in three places:
+
+| Source | Available to | Range |
+|---|---|---|
+| Locations spawned in the world around the player | everyone | the loaded zones around the character — well past the 50 m default |
+| The world's full location list | single-player and listen-server hosts only | unlimited |
+| Map-icon locations (boss altars, vendors, …) | everyone | unlimited |
+
+The practical consequence: on a dedicated server, a large `radius:` on a location that has **no map icon** is still bounded by how much world the player has loaded, so it behaves as "when they get near enough for it to load". Boss altars, vendors and other map-icon locations honour any radius you set.
 
 ---
 

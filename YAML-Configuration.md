@@ -106,7 +106,7 @@ trigger:
   creature: Troll       # prefab name for kill/boss_defeated
   piece: Stone_floor    # prefab name for build
   biome: AshLands       # biome name for biome trigger
-  location: Vendor_BlackForest  # ZoneSystem location name for distance trigger
+  location: Vendor_BlackForest  # location prefab name for distance/location_entered
   radius: 50            # metres for distance trigger
   skill: Swords         # skill name for skill_level trigger
   level: 50             # threshold level for skill_level trigger
