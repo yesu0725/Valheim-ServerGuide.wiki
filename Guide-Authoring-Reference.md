@@ -463,6 +463,10 @@ token, since neither has a triggering event to template from).
 | `{round}` | Tournament round number (`dvergr_tournament_match`) |
 | `{mode}` | Tournament mode, 1v1 or party (`dvergr_tournament_won`) |
 | `{bracketSize}` | Number of entrants in the tournament bracket (`dvergr_tournament_won`) |
+| `{tier}` | Bounty difficulty tier, 1–5 (`dvergr_bounty_*`) |
+| `{tierName}` | Display name of the bounty tier (`dvergr_bounty_*`) |
+| `{method}` | How the bounty was resolved (`dvergr_bounty_*`) |
+| `{bountyBiome}` | Biome the bounty was in — NOT the player's current biome (`dvergr_bounty_*`) |
 
 Any token whose trigger type doesn't apply to the current event resolves to an empty string
 rather than erroring — safe to leave in a shared template.

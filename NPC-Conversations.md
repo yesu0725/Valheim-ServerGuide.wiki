@@ -187,7 +187,7 @@ Instead of a flat `choices:` list, a conversation can define a tree of **nodes**
 
 | Field | Type | Description |
 |---|---|---|
-| `label` | string | Button text. |
+| `label` | string | Button text. **`text:` works too** — see the note below. |
 | `goto_node` | string | Jump to another node **in the same conversation**; the panel stays open. |
 | `goto` | string | Cross-entry goto — closes this conversation and fires another entry by ID. |
 | `requires` | list | Entry IDs that must be satisfied for the choice to be usable (same as entry `requires`). |
@@ -195,6 +195,21 @@ Instead of a flat `choices:` list, a conversation can define a tree of **nodes**
 | `locked_hint` | string | Hint appended to a locked, visible button. |
 
 A node choice with **neither** `goto_node` **nor** `goto` ends the conversation when selected.
+
+> **`label:` or `text:` — both work.** The flat `conversation.choices:` shape names this field
+> `text:`, node choices name it `label:`, and either spelling is accepted in both places. Before
+> 0.14.0 a node choice written `text:` was silently dropped and rendered a button with no label
+> at all; if you hit that, just update the mod — your YAML is fine as written.
+
+### How choice buttons are drawn
+
+Each choice gets **one full-width row**, styled to match Valheim's own dialog buttons (the Yes/No
+pair on "Log out from server?"): 36 px tall, bold, centred, orange, on the game's carved button
+frame. A label long enough to need a second line still wraps and the button grows to fit it —
+nothing is ever clipped.
+
+*(Before 0.14.0 choices were packed three per row, which left each label about a third of the
+panel and wrapped ordinary replies onto three lines, producing very tall buttons.)*
 
 `resume_on_return: true` reopens the conversation at the last-visited node. Node progress is always saved (per character, in `VSG.cn.<entry_id>`) regardless of this flag — it only controls whether a fresh open reads that saved position back.
 

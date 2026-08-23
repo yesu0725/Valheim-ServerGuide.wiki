@@ -639,6 +639,29 @@ trigger:
 
 Template tokens: `{mode}`, `{bracketSize}`.
 
+### `dvergr_bounty_resolved`
+
+Fires when a bounty contract is closed out. The optional `tier:` filter (1–5) lets one guidance entry per difficulty tier carry its own reward bundle; omit it (or use `0`) to match any tier.
+
+```yaml
+trigger:
+  type: dvergr_bounty_resolved
+  tier: 4          # optional — omit to match every tier
+```
+
+Template tokens: `{tier}`, `{tierName}`, `{method}`, `{bountyBiome}`.
+
+> `{bountyBiome}` is a separate token rather than a reuse of `{biome}`: `{biome}` reports the biome the **player** is standing in, which is only incidentally where the bounty was.
+
+### `dvergr_bounty_valcoin`
+
+Same subject, `tier:` filter and tokens as `dvergr_bounty_resolved`, but fired **only when the Valcoin payout roll has already succeeded** — the chance is rolled before the event is raised, so an entry on this trigger needs no chance logic of its own.
+
+```yaml
+trigger:
+  type: dvergr_bounty_valcoin
+```
+
 ---
 
 See **Guide-Authoring-Reference** for the complete `{token}` list, including which trigger types make each one available.

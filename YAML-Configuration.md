@@ -127,6 +127,7 @@ trigger:
   interval: "1800"      # for timed: seconds as a plain number, or "hourly"/"daily"
   entry: other_id       # for entry_finished: the entry that must complete
   caste: Rogue          # dvergr_recruited/dvergr_duel_won/dvergr_level_up: optional caste filter
+  tier: 4               # dvergr_bounty_resolved/dvergr_bounty_valcoin: optional tier filter (1-5)
   damage_type: Fire     # for damage_type trigger
 ```
 
