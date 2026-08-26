@@ -174,6 +174,9 @@ Instead of a flat `choices:` list, a conversation can define a tree of **nodes**
         choices:
           - label: "Tell me more."
             goto: hildir_task_followup       # cross-entry goto: closes panel, fires that entry
+            rewards:                         # granted the moment this choice is picked
+              - type: set_player_key
+                key: HILDIR_TASK_TAKEN
           - label: "Not interested."         # no goto_node / goto = ends the conversation
       - id: suspicious
         text: "Fair enough. Move along then."
@@ -193,6 +196,7 @@ Instead of a flat `choices:` list, a conversation can define a tree of **nodes**
 | `requires` | list | Entry IDs that must be satisfied for the choice to be usable (same as entry `requires`). |
 | `hidden_when_locked` | bool | `true` = hide the button while locked; `false` (default) = show it greyed out. |
 | `locked_hint` | string | Hint appended to a locked, visible button. |
+| `rewards` | list | Rewards granted when this choice is selected. Same shape as the flat choice's `rewards`. See [Reward System](Reward-System). |
 
 A node choice with **neither** `goto_node` **nor** `goto` ends the conversation when selected.
 
@@ -200,6 +204,33 @@ A node choice with **neither** `goto_node` **nor** `goto` ends the conversation 
 > `text:`, node choices name it `label:`, and either spelling is accepted in both places. Before
 > 0.14.0 a node choice written `text:` was silently dropped and rendered a button with no label
 > at all; if you hit that, just update the mod — your YAML is fine as written.
+
+### Rewarding a node choice
+
+A node choice takes the same `rewards:` block as a flat choice, with all the same reward types.
+
+Two things behave differently from the flat form, both deliberately:
+
+**The reward is granted the moment the choice is picked** — before the conversation moves on.
+That means a choice with `goto_node` rewards *and* keeps talking, so you can hand something over
+partway through a branching conversation rather than only at the end.
+
+**A choice pays out at most once per conversation.** Node trees are allowed to loop — an "ask me
+again" choice returning to an earlier node is a normal shape — and without this rule a loop back
+through a rewarding choice would pay every time round, turning any item reward into a farm.
+Re-entering the conversation later starts fresh; how often that is allowed remains the job of the
+entry's own `once:`, `cooldown:` and `max_fires:`.
+
+> **Broken before 0.15.0 — and silently.** A `rewards:` block on a node choice was thrown away
+> while the file was being read, and the node path never asked the reward system for anything
+> either. The dialogue played, the player picked the option, and nothing happened: no error, no
+> log line, no reward. If a quest of yours has never handed out what it promised, this was almost
+> certainly why. Your YAML needs no changes — update the mod.
+>
+> Players who already went through the dialogue have it recorded as done and will not be offered
+> it again. `vsg_reset <entry_id>` clears it for the character running it; an admin can use
+> `vsg_reset_player <playerName> <entry_id>` for someone else. See
+> [Admin Commands](Admin-Commands).
 
 ### How choice buttons are drawn
 

@@ -18,7 +18,7 @@ Welcome to the ValheimServerGuide documentation. Use the links below to navigate
 
 ## UI Features
 
-- [HUD Tracker & Codex](HUD-Tracker-and-Codex) — The pinnable progress panel (F10) and the in-game guide browser (F3), which is drawn in the game's own inventory window — including scrolling the list and hiding guides you are finished with.
+- [HUD Tracker & Codex](HUD-Tracker-and-Codex) — The pinnable progress panel (F10) and the in-game guide browser (the **Quests** button on the inventory screen, or F3), which is drawn in the game's own inventory window — including scrolling the list and hiding guides you are finished with.
 - [NPC Conversations](NPC-Conversations) — Shift+E dialogue panels, the multi-quest picker, multi-node dialogue trees, and hover-text overrides.
 
 ## Rewards & Progression

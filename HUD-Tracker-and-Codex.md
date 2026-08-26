@@ -137,7 +137,20 @@ The Codex is an in-game guide browser. It shows all guidance entries organised b
 
 ### Opening the Codex
 
-Press **F3** (default) to open the Codex. Press **F3** again or **Escape** to close it. The hotkey is configurable in the BepInEx config (`CodexKey`).
+Two ways in:
+
+- **The Quests button on your inventory screen.** Open your inventory and it sits along the top.
+- **Press F3.** Press **F3** again or **Escape** to close it. The hotkey is configurable in the
+  BepInEx config (`CodexKey`).
+
+> **The button is new in 0.15.0.** Before that the Codex was hotkey-only, which meant a player who
+> never read the server's config or wiki had no way to discover it existed. The button is built
+> from the inventory's own Take All button, so it matches the game rather than looking bolted on,
+> and it is rebuilt on every world load so it survives relogs and respawns.
+>
+> Running **Lost Scrolls II** as well? The Quests button parks itself directly under that mod's
+> **Tournaments** button and follows that row wherever the server has nudged it, so the two mods
+> read as one menu rather than two rows competing for the same corner.
 
 ### Layout
 

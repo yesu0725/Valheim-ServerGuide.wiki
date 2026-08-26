@@ -272,6 +272,38 @@ conversation:
 
 The player picks one choice — only that choice's rewards are granted.
 
+### In a node conversation
+
+Choices inside `conversation.nodes:` take exactly the same `rewards:` block:
+
+```yaml
+conversation:
+  nodes:
+    - id: offer
+      text: "Take the commission, then."
+      choices:
+        - label: "Mark it on my map."
+          rewards:
+            - type: set_player_key
+              key: MY_QUEST_STARTED
+        - label: "Later."
+```
+
+Two differences from the flat form above, both deliberate:
+
+- **The reward lands as soon as the choice is picked**, not when the panel closes. A choice with
+  `goto_node` rewards *and* carries on to the next node, so you can hand something over in the
+  middle of a branching conversation.
+- **A choice pays at most once per conversation.** Node trees can loop back on themselves, and
+  without this a loop through a rewarding choice would pay on every pass. Use the entry's `once:`,
+  `cooldown:` or `max_fires:` to control how often the conversation itself can be had.
+
+> **Broken before 0.15.0.** A `rewards:` block on a *node* choice was discarded while the file was
+> read and never granted — silently, with nothing in the log. Flat `conversation.choices:` were
+> always fine. Update the mod; your YAML needs no changes. See
+> [NPC Conversations](NPC-Conversations#rewarding-a-node-choice) for what to do about players who
+> already went through an affected dialogue.
+
 ---
 
 ## Multiple Rewards
