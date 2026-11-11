@@ -39,6 +39,35 @@ Shows Hugin (the raven) flying in with a popup message — the same style used f
 - **Dungeon deferral.** If a raven entry fires while the player is inside a dungeon or interior, it is held in a separate deferred queue. As soon as the player exits the interior, the deferred entries drain into the normal raven queue and show in order. The player will never miss a raven message because they were underground when it triggered.
 - **Correctly re-shows after `vsg_reset`.** The vanilla raven system stores pending texts in a static list (`Raven.m_tempTexts`) and only evicts a text when `Player.HaveSeenTutorial` is true. Because `vsg_reset` clears that seen-flag so VSG owns repeat logic, we explicitly remove stale entries from that list before every re-show and on every reset path. This prevents the raven being silently blocked by a leftover text from a previous fire.
 
+### The Raven tab (compendium) — 0.18.0
+
+Reading a raven makes Valheim file its text as a page in the compendium's **Raven** tab (Tab key),
+titled with the raven's `topic`. Vanilla only ever *adds* those pages, so before 0.18.0 an edited
+raven kept its old page and a deleted one left its page behind for good. The mod now keeps the
+pages it filed in step with the YAML, on every login and config reload:
+
+| You change | The Raven tab |
+|---|---|
+| The entry's text | The page is rewritten |
+| The entry's `topic` | The page moves to the new title |
+| Delete the entry, or move it off `mode: raven` | The page is removed |
+| `display.compendium: false` | The raven still shows, but files no page (and removes one it filed before) |
+
+```yaml
+- id: daily_reminder
+  message: "Remember to repair your gear."
+  display:
+    mode: raven
+    topic: "Reminder"
+    compendium: false      # show the raven, keep it out of the Raven tab
+```
+
+Pages filed by older versions are picked up automatically while their entry still exists. For a
+leftover whose entry you already deleted, name its title in a top-level
+`raven_compendium_remove:` list (see [YAML Configuration](YAML-Configuration#raven_compendium_remove-optional-0180)).
+Vanilla and other mods' Raven pages are never touched, and a character that plays on a second
+server keeps the first server's pages.
+
 ---
 
 ## `message`

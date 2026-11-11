@@ -65,7 +65,7 @@ tracker:
   completion_vfx_enabled: true  # spawn level-up VFX on the player when a chain completes
 ```
 
-> The progress panel is **hidden by default** and only shows quests the player pins from the Codex (F3 → *Pin to Tracker*). Once a player drags the panel (while the inventory or ESC menu is open), their saved position overrides `anchor`/`offset_x`/`offset_y`. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for the full behaviour.
+> The progress panel is **hidden by default** and only shows pinned quests. Chains pin themselves when they start (unless `auto_track: false`); anything else is pinned from the Codex (F3 → *Pin to Tracker*). Once a player drags the panel (while the inventory or ESC menu is open), their saved position overrides `anchor`/`offset_x`/`offset_y`. See [HUD Tracker & Codex](HUD-Tracker-and-Codex) for the full behaviour.
 
 ---
 
@@ -147,9 +147,26 @@ display:
   topic: "My Topic"     # header text (Hugin popup title, rune/intro heading, conversation title)
   text: "Body text…"    # main message body; supports {playerName} {itemName} {creatureName} {biome}
   position: TopLeft     # for message mode: TopLeft | Center
+  compendium: true      # raven mode: false = don't file a page in the vanilla Raven tab (0.18.0)
   npc_name: Haldor      # bubble mode: NPC to float the text above
   duration: 6           # bubble mode: seconds visible (default 6)
 ```
+
+---
+
+## `raven_compendium_remove` (optional, 0.18.0)
+
+A top-level list of page titles to delete from every player's vanilla compendium **Raven tab**
+(Tab key). Use it for pages filed by raven entries you deleted *before* 0.18.0 — since 0.18.0 a
+deleted entry's page is removed automatically. Lists from every loaded YAML file are combined.
+
+```yaml
+raven_compendium_remove:
+  - "Old Welcome"
+  - "Stone Axe"
+```
+
+See [Display Modes → raven](Display-Modes#raven) for how the Raven tab is kept in step.
 
 ---
 

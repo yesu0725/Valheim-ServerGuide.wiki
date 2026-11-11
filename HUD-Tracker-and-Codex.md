@@ -2,11 +2,12 @@
 
 ## Progress Panel (HUD Tracker)
 
-The progress panel is an on-screen widget that shows the quests a player has chosen to track, with their current progress. Unlike earlier versions, **it no longer shows every active quest automatically** — the player picks which quests to follow by pinning them from the Codex.
+The progress panel is an on-screen widget that shows the quests a player has chosen to track, with their current progress. It does not show every active quest: only pinned ones. Since 0.17.0 a multi-step quest pins itself when it starts; everything else the player pins (or unpins) from the Codex.
 
 ### Pin model — how quests get on the panel
 
 - The panel is **hidden by default**, even when the player has quests in progress.
+- **Auto-pin (0.17.0):** a guide chain pins itself the moment its first step fires (or its first counter starts), and the panel opens to its titles view so the player sees it arrive. It happens once per chain, so a player who unpins it is never overruled. Opt a chain out with `auto_track: false`; a player opts out of all of it with `AutoPinNewQuests = false`. Single counted entries are never auto-pinned.
 - To show a quest, open the **Codex (F3)**, select an in-progress quest, and click the **`[ ] Pin to Tracker`** pill. This pins the quest and **unhides the panel**. (The pill read `Show on Tracker  (click to pin)` before 0.12.0.)
 - Only **in-progress, trackable** quests have the pill: guide chains, multi-count `kill` quests, multi-count `npc_item_submit` quests, and `item_acquired` count/goal quests. Finished quests and one-off tip entries have **no pill**.
 - Pins are **persistent** per character — a pinned quest stays pinned across the play session and survives a relog (though the panel itself starts hidden each login until shown).
@@ -52,6 +53,11 @@ drag to move (…)           drag to move (…)           drag to move (…)
 - The badge always travels with the panel, and the panel grows downward from wherever you dropped it.
 - The dragged position is **saved per character** and reused on the next login.
 
+### Hiding the tracker, and its text size (0.18.0)
+
+- **Hide it:** open the Codex and click **`Tracker: On`** in its header to switch it to `Off`. The panel *and* its badge disappear, and F10 does nothing until you switch it back on from the same button. It is on by default, and the choice is saved per player (`TrackerVisible` in the BepInEx config). A player can only hide the tracker — if the server has turned it off (`tracker: enabled: false`), it stays off.
+- **Text size:** the Codex header's `A-` / `A+` buttons resize the tracker along with the Codex (see [Settings in the Codex header](#settings-in-the-codex-header-0180)). The panel widens with its text, so titles do not wrap a word per line at large sizes.
+
 ### Rows, badge, and tooltips
 
 - Shows up to **3 pinned quests** by default (`TrackerMaxVisible`). Additional pinned quests collapse into a `+N more — press [F3] for Codex` label.
@@ -75,6 +81,8 @@ The panel can be configured in two places:
 | `TrackerMaxVisible` | `3` | Max pinned quests shown before "+N more" |
 | `TrackerHotkey` | `F10` | View-cycle hotkey |
 | `TrackerBadgeEnabled` | `true` | Show corner badge |
+| `TrackerVisible` | `true` | Player preference: show the tracker at all. Toggled in game from the Codex header. Never overridden by the YAML `tracker:` section |
+| `AutoPinNewQuests` | `true` | Pin a guide chain to the panel when it starts (per player) |
 
 **2. YAML `tracker:` section** — applies live on YAML reload (wins over BepInEx config):
 
@@ -152,6 +160,33 @@ Two ways in:
 > **Tournaments** button and follows that row wherever the server has nudged it, so the two mods
 > read as one menu rather than two rows competing for the same corner.
 
+**Moving the Quests button (0.18.0).** Click and drag it anywhere on the inventory screen. A plain
+click still opens the Codex; letting go after a drag does not. The spot is saved per player
+(`InventoryButtonPosition` in the BepInEx config) and reused on every login — clear that value to
+put the button back in its default place.
+
+**Hiding the Quests button (0.18.0).** Click **`Quests button: On`** in the Codex header (or set
+`InventoryButtonEnabled = false`). F3 still opens the Codex, and the same header button brings the
+inventory button back.
+
+### Settings in the Codex header (0.18.0)
+
+The top of the Codex window carries each player's own settings, next to **Close**:
+
+```
+Guide Codex            Text  A-  100%  A+   Tracker: On   Quests button: On   Close
+```
+
+| Control | What it does | Saved as (BepInEx config) |
+|---|---|---|
+| `A-` / `A+` | Text size in 10% steps, 60–200%. Applies to the Codex **and** the F10 tracker, live; the Codex stays on the guide you were reading. | `Codex → CodexFontScale` |
+| `Tracker: On/Off` | Show or hide the F10 quest tracker. | `HudTracker → TrackerVisible` |
+| `Quests button: On/Off` | Show or hide the inventory's Quests button. | `Codex → InventoryButtonEnabled` |
+
+Every click saves immediately and survives a relog — no config editor or Configuration Manager
+needed. The header buttons themselves grow with the text only up to 130%, so the row always fits
+beside the title.
+
 ### Layout
 
 The Codex panel has two sections:
@@ -220,7 +255,7 @@ Admins should know that `vsg_reset` clears the hidden flag — both `vsg_reset a
 When you select an **in-progress, trackable** quest, a **`[ ] Pin to Tracker`** pill appears in the right pane (it reads `[x] Pinned to Tracker` once pinned):
 
 - Click it to **pin** the quest to the [Progress Panel](#progress-panel-hud-tracker) (F10). Pinning also unhides the panel.
-- Click again to **unpin** it.
+- Click again to **unpin** it. Unpinning an auto-pinned quest sticks — it is never re-pinned for you.
 - The pill only appears for quest types that can show progress on the panel: guide chains, multi-count `kill` quests, multi-count `npc_item_submit` quests, and `item_acquired` count/goal quests — and only while they are in progress. **Finished quests and one-off tips show no pill.**
 
 This lets each player curate their own objective list instead of seeing every active quest at once.
@@ -228,6 +263,14 @@ This lets each player curate their own objective list instead of seeing every ac
 ### Disabling the Codex
 
 Set `CodexEnabled: false` in the BepInEx config to disable the Codex and its hotkey entirely.
+
+| Config Key | Default | Description |
+|---|---|---|
+| `CodexEnabled` | `true` | Enable the Codex, its hotkey and the inventory Quests button |
+| `CodexKey` | `F3` | Codex hotkey |
+| `CodexFontScale` | `100` | Text size (%) for the Codex and the HUD tracker, 60–200 |
+| `InventoryButtonEnabled` | `true` | Show the inventory Quests button |
+| `InventoryButtonPosition` | *(empty)* | Written when the player drags the button; clear to reset |
 
 ---
 
